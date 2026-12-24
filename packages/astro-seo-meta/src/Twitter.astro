@@ -5,11 +5,12 @@ export interface Props {
   title?: string;
   description?: string;
   image?: string;
+  imageAlt?: string;
   card?: CardType;
   site?: string;
 }
 
-const { card, site, title, description, image } = Astro.props;
+const { card, site, title, description, image, imageAlt } = Astro.props;
 ---
 
 <Fragment>
@@ -18,4 +19,5 @@ const { card, site, title, description, image } = Astro.props;
   {title && <meta name="twitter:title" content={title} />}
   {description && <meta name="twitter:description" content={description} />}
   {image && <meta name="twitter:image" content={image} />}
+  {image && imageAlt && <meta name="twitter:image:alt" content={imageAlt} />}
 </Fragment>

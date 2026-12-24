@@ -1,5 +1,12 @@
 ---
+import { toAbsoluteUrl } from './url';
+
 type ColorScheme = 'normal' | 'light' | 'dark' | 'only light';
+
+export interface LanguageAlternate {
+  hreflang: string;
+  href: string | URL;
+}
 
 export interface Props {
   title?: string;
@@ -9,10 +16,21 @@ export interface Props {
   themeColor?: string;
   colorScheme?: ColorScheme;
   robots?: string;
+  canonical?: string | URL;
+  languageAlternates?: LanguageAlternate[];
 }
 
-const { title, description, keywords, icon, themeColor, colorScheme, robots } =
-  Astro.props;
+const {
+  title,
+  description,
+  keywords,
+  icon,
+  themeColor,
+  colorScheme,
+  robots,
+  canonical,
+  languageAlternates
+} = Astro.props;
 ---
 
 <Fragment>
@@ -23,4 +41,18 @@ const { title, description, keywords, icon, themeColor, colorScheme, robots } =
   {colorScheme && <meta name="color-scheme" content={colorScheme} />}
   {themeColor && <meta name="theme-color" content={themeColor} />}
   {robots && <meta name="robots" content={robots} />}
+  {
+    canonical && (
+      <link rel="canonical" href={toAbsoluteUrl(canonical, Astro.site)} />
+    )
+  }
+  {
+    languageAlternates?.map(({ hreflang, href }) => (
+      <link
+        rel="alternate"
+        hreflang={hreflang}
+        href={toAbsoluteUrl(href, Astro.site)}
+      />
+    ))
+  }
 </Fragment>
