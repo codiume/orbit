@@ -1,4 +1,8 @@
-import type { AstroConfig, AstroIntegration } from 'astro';
+import type {
+  AstroConfig,
+  AstroIntegration,
+  IntegrationResolvedRoute
+} from 'astro';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
@@ -37,12 +41,21 @@ function Plugin(options: LlmsTxtOptions = {}): AstroIntegration {
     injectLinks = true
   } = options;
   let config: AstroConfig;
+  let onDemandEndpoints: IntegrationResolvedRoute[] = [];
 
   return {
     name: INTEGRATION_NAME,
     hooks: {
       'astro:config:done': ({ config: cfg }) => {
         config = cfg;
+      },
+      'astro:routes:resolved': ({ routes }) => {
+        // Limited to endpoints serving these file types, so that a catch-all
+        // such as `[...path].ts` doesn't disable the integration
+        onDemandEndpoints = routes.filter(
+          ({ type, isPrerendered, pattern }) =>
+            type === 'endpoint' && !isPrerendered && /\.(md|txt)$/.test(pattern)
+        );
       },
       'astro:build:done': async ({ dir, assets, logger }) => {
         const outDir = fileURLToPath(dir);
@@ -65,7 +78,14 @@ function Plugin(options: LlmsTxtOptions = {}): AstroIntegration {
         /** Write a file, unless it's already provided by the user */
         const write = async (path: string, content: string) => {
           const file = join(outDir, path);
-          if (routeFiles.has(file) || existsSync(join(publicDir, path))) {
+          if (
+            routeFiles.has(file) ||
+            existsSync(join(publicDir, path)) ||
+            // Static files are served before on-demand routes
+            onDemandEndpoints.some(({ patternRegex }) =>
+              patternRegex.test(`/${path}`)
+            )
+          ) {
             logger.warn(`Skipped ${path}, your project already provides it`);
             return;
           }

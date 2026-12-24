@@ -1,4 +1,4 @@
-import type { AstroConfig } from 'astro';
+import type { AstroConfig, IntegrationResolvedRoute } from 'astro';
 import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -35,7 +35,8 @@ async function add(path: string, content: string) {
 async function run(
   files: Record<string, string>,
   options?: LlmsTxtOptions,
-  config: Partial<AstroConfig> = {}
+  config: Partial<AstroConfig> = {},
+  routes: Array<Partial<IntegrationResolvedRoute>> = []
 ) {
   for (const [path, content] of Object.entries(files)) {
     await add(`dist/${path}`, content);
@@ -44,6 +45,7 @@ async function run(
   const call = (name: keyof typeof hooks, params: unknown) =>
     (hooks[name] as (params: unknown) => unknown)(params);
 
+  await call('astro:routes:resolved', { routes });
   await call('astro:config:done', {
     config: {
       site: 'https://example.com',
@@ -399,6 +401,45 @@ let b
     expect(await read('llms.txt')).toBe('mine');
     expect(await read('a.md')).toBe('endpoint');
     expect(logger.warn).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('on-demand endpoints', () => {
+  const endpoint = (pattern: string, patternRegex: RegExp) => ({
+    type: 'endpoint' as const,
+    isPrerendered: false,
+    pattern,
+    patternRegex
+  });
+
+  it('are not hidden by generated files', async () => {
+    await run(
+      {
+        'about.html': doc('<main></main>'),
+        'blog/a.html': doc('<main></main>'),
+        'c.html': doc('<main></main>')
+      },
+      {},
+      {},
+      [
+        endpoint('/about.md', /^\/about\.md\/?$/),
+        endpoint('/blog/[slug].md', /^\/blog\/([^/]+?)\.md\/?$/),
+        endpoint('/llms.txt', /^\/llms\.txt\/?$/)
+      ]
+    );
+    expect(exists('about.md')).toBe(false);
+    expect(exists('blog/a.md')).toBe(false);
+    expect(exists('llms.txt')).toBe(false);
+    expect(exists('c.md')).toBe(true);
+    expect(exists('llms-full.txt')).toBe(true);
+    expect(logger.warn).toHaveBeenCalledTimes(3);
+  });
+
+  it('are ignored when they match any path', async () => {
+    await run({ 'a.html': doc('<main></main>') }, {}, {}, [
+      endpoint('/[...path]', /^(?:\/(.*?))?\/?$/)
+    ]);
+    expect(exists('a.md')).toBe(true);
   });
 });
 
