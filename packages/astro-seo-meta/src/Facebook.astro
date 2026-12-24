@@ -18,10 +18,11 @@ export interface Props {
   title?: string;
   description?: string;
   image?: string;
+  imageAlt?: string;
   type?: ObjectType;
 }
 
-const { url, type, title, description, image } = Astro.props;
+const { url, type, title, description, image, imageAlt } = Astro.props;
 ---
 
 <Fragment>
@@ -30,4 +31,5 @@ const { url, type, title, description, image } = Astro.props;
   {title && <meta property="og:title" content={title} />}
   {description && <meta property="og:description" content={description} />}
   {image && <meta property="og:image" content={image} />}
+  {image && imageAlt && <meta property="og:image:alt" content={imageAlt} />}
 </Fragment>

@@ -2,6 +2,7 @@
 import Facebook, { type Props as FacebookProps } from './Facebook.astro';
 import Meta, { type Props as MetaProps } from './Meta.astro';
 import Twitter, { type Props as TwitterProps } from './Twitter.astro';
+import { toAbsoluteUrl } from './url';
 
 export interface Props {
   title?: string;
@@ -10,9 +11,11 @@ export interface Props {
   icon?: string;
   themeColor?: string;
   colorScheme?: MetaProps['colorScheme'];
-  facebook?: Pick<FacebookProps, 'image' | 'type' | 'url'>;
-  twitter?: Pick<TwitterProps, 'image' | 'card' | 'site'>;
+  facebook?: Pick<FacebookProps, 'image' | 'imageAlt' | 'type' | 'url'>;
+  twitter?: Pick<TwitterProps, 'image' | 'imageAlt' | 'card' | 'site'>;
   robots?: string;
+  canonical?: MetaProps['canonical'];
+  languageAlternates?: MetaProps['languageAlternates'];
 }
 
 const {
@@ -24,8 +27,15 @@ const {
   colorScheme,
   facebook,
   twitter,
-  robots
+  robots,
+  canonical,
+  languageAlternates
 } = Astro.props;
+
+// Both tags are meant to hold the same URL
+const facebookUrl =
+  facebook?.url ??
+  (canonical ? toAbsoluteUrl(canonical, Astro.site) : undefined);
 ---
 
 <Fragment>
@@ -37,18 +47,22 @@ const {
     themeColor={themeColor}
     colorScheme={colorScheme}
     robots={robots}
+    canonical={canonical}
+    languageAlternates={languageAlternates}
   />
   <Facebook
     title={title}
     description={description}
     image={facebook?.image}
-    url={facebook?.url}
+    imageAlt={facebook?.imageAlt}
+    url={facebookUrl}
     type={facebook?.type}
   />
   <Twitter
     title={title}
     description={description}
     image={twitter?.image}
+    imageAlt={twitter?.imageAlt}
     site={twitter?.site}
     card={twitter?.card}
   />

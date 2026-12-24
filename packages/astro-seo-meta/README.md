@@ -76,21 +76,25 @@ import { Seo } from 'astro-seo-meta';
 
 ### `<Seo>`
 
-| Name             | Required | Example                           | Description                                                       |
-| :--------------- | :------: | :-------------------------------- | :---------------------------------------------------------------- |
-| `title`          | `false`  | `"My Astro website"`              | Page title.                                                       |
-| `description`    | `false`  | `"My blazing fast Astro website"` | Description of the page.                                          |
-| `keywords`       | `false`  | `["website", "blog", "astro"]`    | Array of keywords.                                                |
-| `icon`           | `false`  | `"/favicon.ico"`                  | Tab icon URL.                                                     |
-| `themeColor`     | `false`  | `"#000000"`                       | Browser theme color.                                              |
-| `colorScheme`    | `false`  | `"light"`                         | Preferred color scheme.                                           |
-| `robots`         | `false`  | `"index, follow"`                 | string of robots directives (e.g., `index`, `noindex`, `follow`). |
-| `facebook.image` | `false`  | `"/facebook.png"`                 | Facebook share image.                                             |
-| `facebook.url`   | `false`  | `"https://astro.build"`           | Page URL.                                                         |
-| `facebook.type`  | `false`  | `"website"`                       | Type of resource. See all [types][types].                         |
-| `twitter.image`  | `false`  | `"/twitter.png"`                  | Twitter share image.                                              |
-| `twitter.site`   | `false`  | `"@astrodotbuild"`                | Twitter handle of the publishing site.                            |
-| `twitter.card`   | `false`  | `"summary"`                       | Format of Twitter share card. See all [types][cards].             |
+| Name                 | Required | Example                              | Description                                                       |
+| :------------------- | :------: | :----------------------------------- | :---------------------------------------------------------------- |
+| `title`              | `false`  | `"My Astro website"`                 | Page title.                                                       |
+| `description`        | `false`  | `"My blazing fast Astro website"`    | Description of the page.                                          |
+| `keywords`           | `false`  | `["website", "blog", "astro"]`       | Array of keywords.                                                |
+| `icon`               | `false`  | `"/favicon.ico"`                     | Tab icon URL.                                                     |
+| `themeColor`         | `false`  | `"#000000"`                          | Browser theme color.                                              |
+| `colorScheme`        | `false`  | `"light"`                            | Preferred color scheme.                                           |
+| `robots`             | `false`  | `"index, follow"`                    | string of robots directives (e.g., `index`, `noindex`, `follow`). |
+| `canonical`          | `false`  | `"/about/"`                          | Canonical URL of the page. Also used for `og:url`.                |
+| `languageAlternates` | `false`  | `[{ hreflang: "fr", href: "/fr/" }]` | Translations of the page.                                         |
+| `facebook.image`     | `false`  | `"/facebook.png"`                    | Facebook share image.                                             |
+| `facebook.imageAlt`  | `false`  | `"Orbit logo"`                       | Description of the Facebook share image.                          |
+| `facebook.url`       | `false`  | `"https://astro.build"`              | Page URL. Defaults to `canonical`.                                |
+| `facebook.type`      | `false`  | `"website"`                          | Type of resource. See all [types][types].                         |
+| `twitter.image`      | `false`  | `"/twitter.png"`                     | Twitter share image.                                              |
+| `twitter.imageAlt`   | `false`  | `"Orbit logo"`                       | Description of the Twitter share image.                           |
+| `twitter.site`       | `false`  | `"@astrodotbuild"`                   | Twitter handle of the publishing site.                            |
+| `twitter.card`       | `false`  | `"summary"`                          | Format of Twitter share card. See all [types][cards].             |
 
 All of the `Seo` props are optional. If a prop is not provided, the associated meta tag will not be rendered.
 
@@ -126,6 +130,24 @@ All of the `Seo` props are optional. If a prop is not provided, the associated m
   keywords={['website', 'blog', 'technology']}
 />
 ```
+
+### Canonical URL and translations
+
+Use `canonical` to tell search engines which URL to index, and `languageAlternates` to list the translations of the page. Relative URLs are resolved with the [`site`](https://docs.astro.build/en/reference/configuration-reference/#site) option of your Astro config, so make sure it's set:
+
+```astro
+<Seo
+  title="About"
+  canonical={Astro.url.pathname}
+  languageAlternates={[
+    { hreflang: 'en', href: '/about/' },
+    { hreflang: 'fr', href: '/fr/about/' },
+    { hreflang: 'x-default', href: '/about/' }
+  ]}
+/>
+```
+
+Every translation must list all the others, and itself.
 
 ## What does this component do, exactly?
 

@@ -3,7 +3,7 @@ import { baseConfig } from '../../tsdown.base.mjs';
 
 export default defineConfig({
   ...baseConfig,
-  entry: ['src/index.ts'],
+  entry: ['src/index.ts', 'src/url.ts'],
   format: ['esm'],
   // Types for .astro components are emitted by tsc (see check-types)
   dts: false,
