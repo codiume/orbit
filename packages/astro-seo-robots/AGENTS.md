@@ -27,7 +27,7 @@ export default {
 };
 ```
 
-A `robots.txt` provided by the project (`public/robots.txt`, `src/pages/robots.txt.ts`) is never overwritten, and nothing is generated. Invalid rules still throw. Move its rules to the options, then remove it.
+A `robots.txt` provided by the project (`public/robots.txt`, `src/pages/robots.txt.ts`) is never overwritten, and nothing is generated. Invalid options still throw. Move its rules to the options, then remove it.
 
 ## API Options
 

@@ -33,6 +33,20 @@ function validate({ userAgent, allow, disallow, crawlDelay }: RobotsRule) {
   }
 }
 
+/** Configs are often plain JavaScript, where `'no'` would be read as `true` */
+function validateFlags(option: string, flags: object) {
+  if (typeof flags !== 'object' || flags === null) {
+    throw new Error(`[astro-seo-robots] \`${option}\` must be an object`);
+  }
+  for (const [name, value] of Object.entries(flags)) {
+    if (value !== undefined && typeof value !== 'boolean') {
+      throw new Error(
+        `[astro-seo-robots] \`${option}.${name}\` must be \`true\` or \`false\``
+      );
+    }
+  }
+}
+
 function renderContentSignal({ search, aiInput, aiTrain }: ContentSignal) {
   const signals = Object.entries({
     search,
@@ -67,6 +81,9 @@ export function renderRules({
   ai = {},
   contentSignal = {}
 }: RobotsOptions): string[] {
+  validateFlags('ai', ai);
+  validateFlags('contentSignal', contentSignal);
+
   const configured = new Set<string>();
   for (const name of rules.flatMap(({ userAgent }) => toArray(userAgent))) {
     // Some crawlers only read the first rule matching their name

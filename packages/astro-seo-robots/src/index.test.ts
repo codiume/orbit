@@ -204,6 +204,19 @@ Disallow: /drafts/
   });
 });
 
+describe('option types', () => {
+  it.each([
+    [{ ai: false }, '`ai` must be an object'],
+    [{ ai: { training: 'no' } }, '`ai.training` must be `true` or `false`'],
+    [{ contentSignal: null }, '`contentSignal` must be an object'],
+    [{ contentSignal: { aiTrain: 'no' } }, '`contentSignal.aiTrain` must be']
+  ])('rejects %j', async (options, message) => {
+    await expect(run(options as unknown as RobotsOptions)).rejects.toThrow(
+      message
+    );
+  });
+});
+
 describe('sitemap', () => {
   it('finds a sitemap file, then @astrojs/sitemap', async () => {
     const integrations = sitemapIntegration;
