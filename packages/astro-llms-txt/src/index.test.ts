@@ -398,7 +398,7 @@ let b
     });
     const content = await read('llms-full.txt');
     expect(content.startsWith('# Site\n\n---\ntitle: "Site"')).toBe(true);
-    expect(content.indexOf('One')).toBeLessThan(content.indexOf('Two'));
+    expect(content).toMatch(/\n\nOne\n[\s\S]+\n\nTwo\n$/);
   });
 
   it('does not overwrite files provided by the project', async () => {
