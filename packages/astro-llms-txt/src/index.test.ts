@@ -222,6 +222,17 @@ describe('page selection', () => {
     expect(exists('b.md')).toBe(false);
   });
 
+  it('reads every robots tag', async () => {
+    const robots = (content: string) =>
+      `<meta name="robots" content="${content}">`;
+    await run({
+      'a.html': doc('<main></main>', robots('index') + robots('noindex')),
+      'b.html': doc('<main></main>', robots('index') + robots('nofollow'))
+    });
+    expect(exists('a.md')).toBe(false);
+    expect(exists('b.md')).toBe(true);
+  });
+
   it('keeps pages reloading themselves', async () => {
     const refresh = '<meta http-equiv="refresh" content="300">';
     await run({ 'a.html': doc('<main></main>', refresh) });

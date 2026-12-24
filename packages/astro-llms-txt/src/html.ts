@@ -67,18 +67,19 @@ export function parseHtml(html: string): ParsedHtml {
   // then moves the remaining ones to the body
   const metas = selectAll('head > meta, body > meta', tree);
 
-  const meta = (key: string) => {
-    const node = metas.find(({ properties }) =>
-      [properties.name, properties.property].some(
-        (name) => String(name).toLowerCase() === key
+  const metaAll = (key: string) =>
+    metas
+      .filter(({ properties }) =>
+        [properties.name, properties.property].some(
+          (name) => String(name).toLowerCase() === key
+        )
       )
-    );
-    return (
-      String(node?.properties.content ?? '')
-        .replace(/\s+/g, ' ')
-        .trim() || undefined
-    );
-  };
+      .map(({ properties }) =>
+        String(properties.content ?? '')
+          .replace(/\s+/g, ' ')
+          .trim()
+      );
+  const meta = (key: string) => metaAll(key)[0] || undefined;
 
   // A delay without a target only reloads the page
   const isRedirect = metas.some(
@@ -87,8 +88,12 @@ export function parseHtml(html: string): ParsedHtml {
       !/^[\s\d.;,]*$/.test(String(properties.content ?? ''))
   );
 
-  // Compare whole directives, `max-image-preview:none` doesn't hide the page
-  const robots = (meta('robots') ?? '').toLowerCase().split(/\s*,\s*/);
+  // Directives of all robots tags are combined, a layout and a page can both
+  // set one. Compare them whole, `max-image-preview:none` doesn't hide the page
+  const robots = metaAll('robots')
+    .join(',')
+    .toLowerCase()
+    .split(/\s*,\s*/);
 
   return {
     tree,
