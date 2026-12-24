@@ -7,12 +7,22 @@ export interface SiteInfo {
   details?: string;
 }
 
+/** Match any of the patterns, except the ones starting with `!` */
 export function createMatcher(patterns: string | string[]) {
-  // Page paths always start with a slash, don't require it in patterns
-  const globs = [patterns]
-    .flat()
-    .map((glob) => glob.replace(/^(!?)\/*/, '$1/'));
-  return picomatch(globs, { dot: true });
+  const globs = [patterns].flat();
+  const compile = (list: string[]) =>
+    // Page paths always start with a slash, don't require it in patterns
+    picomatch(
+      list.map((glob) => glob.replace(/^!?\/*/, '/')),
+      { dot: true }
+    );
+
+  const included = globs.filter((glob) => !glob.startsWith('!'));
+  const excluded = globs.filter((glob) => glob.startsWith('!'));
+  const isIncluded = included.length > 0 ? compile(included) : () => true;
+  const isExcluded = excluded.length > 0 ? compile(excluded) : () => false;
+
+  return (path: string) => isIncluded(path) && !isExcluded(path);
 }
 
 /** `getting-started` -> `Getting started` */

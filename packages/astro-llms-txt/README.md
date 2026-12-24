@@ -88,7 +88,7 @@ Add the `data-llms-ignore` attribute to leave an element out of the generated fi
 <aside data-llms-ignore>Subscribe to our newsletter!</aside>
 ```
 
-Navigation (`<nav>`), scripts, styles, inline SVGs, buttons and `aria-hidden="true"` elements are always removed.
+Navigation (`<nav>`), scripts, styles, inline SVGs, videos, buttons and `aria-hidden="true"` elements are always removed.
 
 ### 🚫 Skipped pages
 
@@ -134,7 +134,7 @@ export default defineConfig({
 | `markdownPages`   | `boolean`                                          | `true`                        | Generate a Markdown version of each page. When disabled, `llms.txt` links to the HTML pages |
 | `injectLinks`     | `boolean`                                          | `true`                        | Add discovery `<link>` tags to the built HTML                                               |
 
-Globs are matched against the page path, without `base` or trailing slash: `/`, `/about`, `/blog/my-post`. `/blog/**` also matches `/blog` itself.
+Globs are matched against the page path, without `base` or trailing slash: `/`, `/about`, `/blog/my-post`. `/blog/**` also matches `/blog` itself, and patterns starting with `!` exclude pages.
 
 ### 🪶 Only generate `llms.txt`
 

@@ -220,6 +220,39 @@ describe('page selection', () => {
     expect(exists('b.md')).toBe(false);
   });
 
+  it('keeps pages reloading themselves', async () => {
+    const refresh = '<meta http-equiv="refresh" content="300">';
+    await run({ 'a.html': doc('<main></main>', refresh) });
+    expect(exists('a.md')).toBe(true);
+  });
+
+  it('reads tags following an image in the head', async () => {
+    const head = '<noscript><img src="/pixel"></noscript><title>T</title>';
+    const noindex = '<meta name="robots" content="noindex">';
+    const files = {
+      'a.html': doc('<main></main>', head),
+      'b.html': doc('<main></main>', head + noindex)
+    };
+    await run(files);
+    expect(await read('a.md')).toContain('title: "T"');
+    expect(exists('b.md')).toBe(false);
+    expect(await read('a.html')).toMatch(
+      /<title>T<\/title><link rel="alternate".+<\/head>/
+    );
+  });
+
+  it('supports negated globs', async () => {
+    await run(
+      {
+        'docs/a.html': doc('<main><h1>A</h1></main>'),
+        'docs/b.html': doc('<main><h1>B</h1></main>'),
+        'c.html': doc('<main><h1>C</h1></main>')
+      },
+      { include: ['/docs/**', '!/docs/b'] }
+    );
+    expect((await read('llms.txt')).match(/\[.+\]/g)).toEqual(['[A]']);
+  });
+
   it('accepts globs without a leading slash', async () => {
     await run(
       {
@@ -299,6 +332,30 @@ let b
 | - |
 | V |
 `);
+  });
+
+  it('keeps formulas and drops empty links', async () => {
+    const math =
+      '<math><semantics><mi>E</mi><annotation encoding="application/x-tex">E_1=\\frac{a}{b}</annotation></semantics></math>';
+    await run({
+      'a.html': doc(
+        `<main><p>${math}<span aria-hidden="true">E</span></p>
+         <p>Links <a href="/x"><svg></svg></a><a href="/y" aria-label="Y"><svg></svg></a></p></main>`
+      )
+    });
+    expect(await read('a.md')).toMatch(
+      /---\n\n`E_1=\\frac{a}{b}`\n\nLinks \[Y\]\(https:\/\/example.com\/y\)\n$/
+    );
+  });
+
+  it('keeps blank lines of Expressive Code blocks', async () => {
+    const line = (code: string) => `<div><div class="code">${code}</div></div>`;
+    await run({
+      'a.html': doc(
+        `<main><pre data-language="sh"><code>${line('a')}${line('\n')}${line('  b')}</code></pre></main>`
+      )
+    });
+    expect(await read('a.md')).toContain('```sh\na\n\n  b\n```');
   });
 
   it('falls back to main, then body', async () => {

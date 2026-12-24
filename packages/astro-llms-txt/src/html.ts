@@ -20,12 +20,16 @@ const IGNORED_SELECTORS = [
   'svg',
   'canvas',
   'iframe',
+  'video',
+  'audio',
   'button',
   'select',
   'textarea',
   // Checkboxes are kept, they are used by GFM task lists
   'input:not([type="checkbox"])',
-  'img[src^="data:"]'
+  'img[src^="data:"]',
+  // Starlight links next to headings
+  '.sl-anchor-link'
 ];
 
 // Site-wide chrome, only relevant when a page has no content element
@@ -59,7 +63,9 @@ const text = (node: Element | undefined) =>
 
 export function parseHtml(html: string): ParsedHtml {
   const tree = parser.parse(html);
-  const metas = selectAll('head > meta', tree);
+  // Tags such as `<noscript><img></noscript>` end the head early, the parser
+  // then moves the remaining ones to the body
+  const metas = selectAll('head > meta, body > meta', tree);
 
   const meta = (key: string) => {
     const node = metas.find(({ properties }) =>
@@ -74,8 +80,11 @@ export function parseHtml(html: string): ParsedHtml {
     );
   };
 
-  const isRedirect = metas.some(({ properties }) =>
-    /^refresh$/i.test(String(properties.httpEquiv))
+  // A delay without a target only reloads the page
+  const isRedirect = metas.some(
+    ({ properties }) =>
+      /^refresh$/i.test(String(properties.httpEquiv)) &&
+      !/^[\s\d.;,]*$/.test(String(properties.content ?? ''))
   );
 
   // Compare whole directives, `max-image-preview:none` doesn't hide the page
@@ -83,11 +92,33 @@ export function parseHtml(html: string): ParsedHtml {
 
   return {
     tree,
-    title: text(select('head > title', tree)),
+    title: text(select('head > title, body > title', tree)),
     siteName: meta('og:site_name'),
     description: meta('description') ?? meta('og:description'),
     skip: isRedirect || robots.includes('noindex') || robots.includes('none')
   };
+}
+
+function normalizeCode(pre: Element) {
+  const code = pre.children.find(
+    (child): child is Element =>
+      child.type === 'element' && child.tagName === 'code'
+  );
+  if (!code) return;
+
+  // Shiki sets the language on <pre>, Markdown tools expect it on <code>
+  if (pre.properties.dataLanguage) {
+    code.properties.className = [`language-${pre.properties.dataLanguage}`];
+  }
+
+  // Expressive Code uses a block per line, and empty ones hold a line break
+  const lines = code.children.filter((child) => child.type === 'element');
+  if (lines.length > 0 && lines.every(({ tagName }) => tagName === 'div')) {
+    const value = lines
+      .map((line) => toString(line).replace(/\n$/, ''))
+      .join('\n');
+    code.children = [{ type: 'text', value }];
+  }
 }
 
 /** Find the main content of a page, and clean it up */
@@ -118,14 +149,28 @@ export function extractContent(
       properties.href = resolveUrl(String(properties.href));
     } else if (node.tagName === 'img' && properties.src) {
       properties.src = resolveUrl(String(properties.src));
-    } else if (node.tagName === 'pre' && properties.dataLanguage) {
-      // Shiki sets the language on <pre>, Markdown tools expect it on <code>
-      const code = node.children.find(
-        (child): child is Element =>
-          child.type === 'element' && child.tagName === 'code'
-      );
-      if (code) {
-        code.properties.className = [`language-${properties.dataLanguage}`];
+    } else if (node.tagName === 'math') {
+      // Markdown has no equivalent for MathML, keep the TeX source
+      const tex = select('annotation[encoding="application/x-tex"]', node);
+      if (tex) {
+        node.tagName = 'code';
+        node.properties = {};
+        node.children = [{ type: 'text', value: toString(tex).trim() }];
+      }
+    }
+  });
+
+  // Runs once ignored elements are gone, for example icons inside links
+  visit(tree, 'element', (node, index, parent) => {
+    if (node.tagName === 'pre') {
+      normalizeCode(node);
+    } else if (node.tagName === 'a' && !text(node) && !select('img', node)) {
+      const label = String(node.properties.ariaLabel ?? '').trim();
+      if (label) {
+        node.children = [{ type: 'text', value: label }];
+      } else if (parent && index !== undefined) {
+        parent.children.splice(index, 1);
+        return [SKIP, index];
       }
     }
   });
@@ -157,7 +202,8 @@ export function injectHead(html: string, tree: Root, tags: string[]): string {
   if (missing.length === 0 || end === undefined) return html;
 
   const start = end - '</head>'.length;
-  // The closing tag can be omitted in HTML
-  const index = /^<\/head>$/i.test(html.slice(start, end)) ? start : end;
+  // The head can end before its closing tag, which can also be omitted
+  const offset = html.slice(start).search(/<\/head>/i);
+  const index = offset === -1 ? end : start + offset;
   return html.slice(0, index) + missing.join('') + html.slice(index);
 }
