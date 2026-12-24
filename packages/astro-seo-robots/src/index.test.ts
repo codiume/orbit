@@ -268,4 +268,24 @@ describe('existing robots.txt', () => {
     expect(await run({}, {}, [{ pattern: '/robots.txt' }])).toBeUndefined();
     expect(logger.warn).toHaveBeenCalledOnce();
   });
+
+  it('keeps the one from a dynamic on-demand endpoint', async () => {
+    const route = {
+      type: 'endpoint',
+      isPrerendered: false,
+      pattern: '/[file].txt',
+      patternRegex: /^\/([^/]+?)\.txt$/
+    } as const;
+    expect(await run({}, {}, [route])).toBeUndefined();
+    expect(logger.warn).toHaveBeenCalledOnce();
+
+    // These don't provide a robots.txt
+    expect(
+      await run({}, {}, [
+        { ...route, isPrerendered: true },
+        { ...route, pattern: '/docs/[file].txt', patternRegex: /^\/docs\// },
+        { ...route, type: 'page', pattern: '/[...slug]', patternRegex: /.*/ }
+      ])
+    ).toBe('User-agent: *\nAllow: /\n');
+  });
 });
