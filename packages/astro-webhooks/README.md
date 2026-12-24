@@ -74,21 +74,23 @@ export const POST = defineWebhook({
   schema: z.object({ ref: z.string().optional() }).passthrough(),
   handle: async ({ payload, request }) => {
     if (request.headers.get('x-github-event') !== 'push') return; // ignore
-    // ...do the work. Throw to make the sender retry (500).
+    // ...do the work. Throw to respond with a 500.
   }
 });
 ```
 
 `defineWebhook` handles each request in this order: verify signature → parse body → validate schema → `handle`.
 
-| Outcome                                       | Status                |
-| --------------------------------------------- | --------------------- |
-| `handle` returns nothing                      | `200`                 |
-| `handle` returns a `Response`                 | that response         |
-| Invalid or missing signature                  | `401`                 |
-| Body is not valid JSON, or the schema rejects | `400`                 |
-| `handle` throws                               | `500`, sender retries |
-| Signing secret missing or empty               | `500`                 |
+| Outcome                                       | Status        |
+| --------------------------------------------- | ------------- |
+| `handle` returns nothing                      | `200`         |
+| `handle` returns a `Response`                 | that response |
+| Invalid or missing signature                  | `401`         |
+| Body is not valid JSON, or the schema rejects | `400`         |
+| `handle` throws                               | `500`         |
+| Signing secret missing or empty               | `500`         |
+
+Many providers retry after a `500`, but GitHub doesn't redeliver failed webhooks automatically. [Redeliver them](https://docs.github.com/en/webhooks/using-webhooks/handling-failed-webhook-deliveries) manually or with a script.
 
 A missing secret never means "accept everything". The endpoint fails closed with a `500`.
 

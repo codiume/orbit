@@ -31,7 +31,7 @@ export const POST = defineWebhook({
   schema: z.object({ ref: z.string().optional() }).passthrough(),
   handle: async ({ payload, request }) => {
     if (request.headers.get('x-github-event') !== 'push') return; // ignore
-    // Do the work. Throw to make the sender retry (500).
+    // Do the work. Throw to respond with a 500.
   }
 });
 ```
@@ -95,6 +95,8 @@ For other schemes, write a validator receiving `{ request, rawBytes, rawBody, se
 | Invalid payload                    | `400`         |
 | Invalid or missing signature       | `401`         |
 | `handle` throws, or missing secret | `500`         |
+
+Many providers retry after a `500`, but GitHub doesn't redeliver failed webhooks automatically. [Redeliver them](https://docs.github.com/en/webhooks/using-webhooks/handling-failed-webhook-deliveries) manually or with a script.
 
 ## Test
 
