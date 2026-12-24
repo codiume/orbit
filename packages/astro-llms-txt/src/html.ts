@@ -195,6 +195,10 @@ export function toMarkdown(root: Root): string {
   return converter.stringify(converter.runSync(root)).trim();
 }
 
+// Comments and scripts are matched first, to skip the tags they contain
+const HEAD_END =
+  /<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1\s*>|<\/head\s*>|<body\b/gi;
+
 /** Insert tags before `</head>`, leaving the rest of the document untouched */
 export function injectHead(html: string, tree: Root, tags: string[]): string {
   const missing = tags.filter((tag) => !html.includes(tag));
@@ -203,7 +207,9 @@ export function injectHead(html: string, tree: Root, tags: string[]): string {
 
   const start = end - '</head>'.length;
   // The head can end before its closing tag, which can also be omitted
-  const offset = html.slice(start).search(/<\/head>/i);
-  const index = offset === -1 ? end : start + offset;
+  const boundary = [...html.slice(start).matchAll(HEAD_END)].find(([match]) =>
+    /^<(\/head|body)/i.test(match)
+  );
+  const index = boundary?.[0].startsWith('</') ? start + boundary.index : end;
   return html.slice(0, index) + missing.join('') + html.slice(index);
 }

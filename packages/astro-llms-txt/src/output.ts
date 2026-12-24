@@ -10,6 +10,8 @@ export interface SiteInfo {
 /** Match any of the patterns, except the ones starting with `!` */
 export function createMatcher(patterns: string | string[]) {
   const globs = [patterns].flat();
+  if (globs.length === 0) return () => false;
+
   const compile = (list: string[]) =>
     // Page paths always start with a slash, don't require it in patterns
     picomatch(

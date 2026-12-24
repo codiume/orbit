@@ -243,6 +243,14 @@ describe('page selection', () => {
     );
   });
 
+  it('ignores empty lists of globs', async () => {
+    await run(
+      { 'a.html': doc('<main><h1>A</h1></main>') },
+      { exclude: [], sections: [{ title: 'Empty', include: [] }] }
+    );
+    expect(await read('llms.txt')).toContain('## Pages\n\n- [A]');
+  });
+
   it('supports negated globs', async () => {
     await run(
       {
@@ -456,6 +464,20 @@ describe('discovery links', () => {
 
     await run({ 'a.html': html }, {}, { base: '/base/' });
     expect(await read('a.html')).toBe(html);
+  });
+
+  it('support a missing </head> tag', async () => {
+    const start = '<!DOCTYPE html><html><head><title>A</title>';
+    const end = '<body><script>const s = "</head>"</script></body></html>';
+    await run({ 'a.html': start + end }, {}, { base: '/base/' });
+    expect(await read('a.html')).toBe(start + links + end);
+  });
+
+  it('ignore </head> in scripts and comments', async () => {
+    const head =
+      '<noscript><img src="/pixel"></noscript><!-- </head> --><script>"</head>"</script>';
+    await run({ 'a.html': doc('', head) }, {}, { base: '/base/' });
+    expect(await read('a.html')).toBe(doc('', head + links));
   });
 
   it('can be disabled', async () => {
