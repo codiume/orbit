@@ -1,0 +1,19 @@
+---
+import Layout from '../../layouts/main.astro';
+
+export function getStaticPaths() {
+  return [
+    { params: { slug: 'first-launch' }, props: { title: 'First launch' } },
+    { params: { slug: 'second-launch' }, props: { title: 'Second launch' } }
+  ];
+}
+
+const { title } = Astro.props;
+---
+
+<Layout title={title} description={`${title} recap`}>
+  <article>
+    <h1>{title}</h1>
+    <p>It went well.</p>
+  </article>
+</Layout>

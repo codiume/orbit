@@ -25,6 +25,7 @@
 | [astro-svg-loaders](packages/astro-svg-loaders) | [![version](https://img.shields.io/npm/v/astro-svg-loaders.svg)](packages/astro-svg-loaders/CHANGELOG.md) | Astro loading icons and small animations built with pure SVG.                                        | [![downloads][downloads-badge-svg-loaders]][npm-svg-loaders] |
 | [astro-ui-avatars](packages/astro-ui-avatars)   | [![version](https://img.shields.io/npm/v/astro-ui-avatars.svg)](packages/astro-ui-avatars/CHANGELOG.md)   | Generate customizable user avatars with initials from names.                                         | [![downloads][downloads-badge-ui-avatars]][npm-ui-avatars]   |
 | [astro-webhooks](packages/astro-webhooks)       | [![version](https://img.shields.io/npm/v/astro-webhooks.svg)](packages/astro-webhooks/CHANGELOG.md)       | Verify incoming webhooks in Astro endpoints with signature validation, schemas and provider presets. | [![downloads][downloads-badge-webhooks]][npm-webhooks]       |
+| [astro-llms-txt](packages/astro-llms-txt)       | [![version](https://img.shields.io/npm/v/astro-llms-txt.svg)](packages/astro-llms-txt/CHANGELOG.md)       | Generate llms.txt, llms-full.txt and Markdown versions of your Astro pages.                          | [![downloads][downloads-badge-llms-txt]][npm-llms-txt]       |
 
 ## Versioning
 
@@ -75,3 +76,5 @@ Please see the [LICENSE](LICENSE) for more information.
 [npm-gtm]: https://npmjs.com/package/astro-gtm
 [downloads-badge-webhooks]: https://img.shields.io/npm/dt/astro-webhooks
 [npm-webhooks]: https://npmjs.com/package/astro-webhooks
+[downloads-badge-llms-txt]: https://img.shields.io/npm/dt/astro-llms-txt
+[npm-llms-txt]: https://npmjs.com/package/astro-llms-txt
