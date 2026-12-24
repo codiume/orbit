@@ -6,14 +6,14 @@
 [![typescript][typescript-badge]][typescript]
 [![makepr][makepr-badge]][makepr]
 
-Generate a `robots.txt` for your Astro site during build. It finds your sitemap for you, and blocks AI crawlers with a single option.
+Generate a `robots.txt` for your Astro site during build. Block AI crawlers with a single option, and link to your sitemap if you have one.
 
 ## 🤖 Getting Started with AI
 
 Paste this into your AI coding tool and let it handle the setup:
 
 ```text
-Install astro-seo-robots in this Astro project, then read `node_modules/astro-seo-robots/AGENTS.md` to learn the options. Add `robots()` from `astro-seo-robots` to `integrations` in my Astro config, and make sure `site` is set. If the project already has a robots.txt, move its rules to the integration options and ask me before deleting it. Ask me whether to allow AI training and AI search crawlers. Run a production build, then show me the generated `robots.txt`.
+Install astro-seo-robots in this Astro project, then read `node_modules/astro-seo-robots/AGENTS.md` to learn the options. Add `robots()` from `astro-seo-robots` to `integrations` in my Astro config. If the project has a sitemap, make sure `site` is set. If the project already has a robots.txt, move its rules to the integration options and ask me before deleting it. Ask me whether to allow AI training and AI search crawlers. Run a production build, then show me the generated `robots.txt`.
 ```
 
 ## 📦 Installation
@@ -51,7 +51,6 @@ import { defineConfig } from 'astro/config';
 import robots from 'astro-seo-robots';
 
 export default defineConfig({
-  site: 'https://example.com', // used for the sitemap URL
   integrations: [robots()]
 });
 ```
@@ -63,11 +62,9 @@ Run `astro build`, and a `robots.txt` is added to your build output. By default,
 ```plaintext
 User-agent: *
 Allow: /
-
-Sitemap: https://example.com/sitemap-index.xml
 ```
 
-The `Sitemap` line is added when your project has a sitemap.
+If your project has a sitemap, [a link to it](#️-sitemap) is added too.
 
 ### 🧠 AI crawlers
 
@@ -168,12 +165,20 @@ A crawler with its own rule ignores the `*` one, so repeat the paths you want to
 
 ### 🗺️ Sitemap
 
-Without the `sitemap` option, the integration uses:
+A sitemap is optional. If your project has one, search engines can find it from your `robots.txt`:
+
+```plaintext
+Sitemap: https://example.com/sitemap-index.xml
+```
+
+This link must be a full URL, so set `site` in your Astro config. Without it, the line is left out and a warning is shown.
+
+The integration looks for:
 
 1. `sitemap-index.xml` or `sitemap.xml`, from your `public` folder or your pages
 2. The sitemap of [`@astrojs/sitemap`][astrojs-sitemap], when it's in your `integrations`
 
-Set the option when your sitemap has another name, for example if you changed `filenameBase` in `@astrojs/sitemap`. Paths start from the root of your domain, so include your `base` if you have one.
+Set the `sitemap` option when yours has another name, for example if you changed `filenameBase` in `@astrojs/sitemap`. Paths start from the root of your domain, so include your `base` if you have one. Use `sitemap: false` to never add the line.
 
 ## ⚠️ Caveats
 
