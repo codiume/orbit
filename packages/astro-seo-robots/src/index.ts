@@ -8,12 +8,12 @@ import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 import { renderRobotsTxt, renderRules } from './output';
+import { getSitemaps } from './sitemap';
 import type { RobotsOptions } from './types';
 
 export type { ContentSignal, RobotsOptions, RobotsRule } from './types';
 
 const INTEGRATION_NAME = 'astro-seo-robots' as const;
-const SITEMAP_FILES = ['sitemap-index.xml', 'sitemap.xml'];
 
 /**
  * Astro integration that generates a `robots.txt`
@@ -38,11 +38,12 @@ function Plugin(options: RobotsOptions = {}): AstroIntegration {
       },
       'astro:build:done': async ({ dir, logger }) => {
         const file = new URL('robots.txt', dir);
-        const hasRoute = (path: string) =>
-          routes.some(({ pattern }) => pattern === path);
+        const hasRoute = routes.some(
+          ({ pattern }) => pattern === '/robots.txt'
+        );
 
         // Includes the public folder, already copied to the build output
-        if (hasRoute('/robots.txt') || existsSync(file)) {
+        if (hasRoute || existsSync(file)) {
           logger.warn(
             'Skipped robots.txt, your project already provides it. Remove it to use this integration'
           );
@@ -56,38 +57,16 @@ function Plugin(options: RobotsOptions = {}): AstroIntegration {
           );
         }
 
-        const findSitemap = () => {
-          const name = SITEMAP_FILES.find(
-            (name) => existsSync(new URL(name, dir)) || hasRoute(`/${name}`)
-          );
-          // Its file doesn't exist yet when it comes after this integration
-          const isPlanned = config.integrations.some(
-            ({ name }) => name === '@astrojs/sitemap'
-          );
-          return name ?? (isPlanned ? SITEMAP_FILES[0] : undefined);
-        };
-
-        let sitemaps: string[] = [];
-        if (options.sitemap === undefined) {
-          const name = findSitemap();
-          if (name) sitemaps = [`${base}${name}`];
-        } else if (options.sitemap !== false) {
-          sitemaps = [options.sitemap].flat();
-        }
-
-        const urls = sitemaps.filter((url) => URL.canParse(url, config.site));
-        if (urls.length < sitemaps.length) {
-          logger.warn(
-            'Set the `site` option in your Astro config to add your sitemap, its URL must be absolute'
-          );
-        }
-
+        const sitemaps = getSitemaps(options.sitemap, {
+          config,
+          routes,
+          dir,
+          base,
+          logger
+        });
         await writeFile(
           fileURLToPath(file),
-          renderRobotsTxt(
-            rules,
-            urls.map((url) => new URL(url, config.site).href)
-          ),
+          renderRobotsTxt(rules, sitemaps),
           'utf8'
         );
         logger.info('Generated robots.txt');
