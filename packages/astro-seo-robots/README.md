@@ -1,0 +1,180 @@
+# 🤖 Astro SEO Robots
+
+[![version][version-badge]][npm]
+[![downloads][downloads-badge]][npm]
+[![github actions][github-actions-badge]][github-actions]
+[![typescript][typescript-badge]][typescript]
+[![makepr][makepr-badge]][makepr]
+
+Generate a `robots.txt` for your Astro site during build. It finds your sitemap for you, and blocks AI crawlers with a single option.
+
+## 🤖 Getting Started with AI
+
+Paste this into your AI coding tool and let it handle the setup:
+
+```text
+Install astro-seo-robots in this Astro project, then read `node_modules/astro-seo-robots/AGENTS.md` to learn the options. Add `robots()` from `astro-seo-robots` to `integrations` in my Astro config, and make sure `site` is set. If the project already has a robots.txt, move its rules to the integration options and ask me before deleting it. Ask me whether to allow AI training and AI search crawlers. Run a production build, then show me the generated `robots.txt`.
+```
+
+## 📦 Installation
+
+### ⚡ Quick Install
+
+The `astro add` command-line tool automates the installation for you. Run one of the following commands in a new terminal window, then follow the prompts.
+
+```bash
+# Using PNPM
+pnpm astro add astro-seo-robots
+# Using NPM
+npx astro add astro-seo-robots
+# Using Yarn
+yarn astro add astro-seo-robots
+```
+
+### 🔧 Manual Install
+
+First, install the `astro-seo-robots` package using your package manager.
+
+```bash
+# Using PNPM
+pnpm install astro-seo-robots
+# Using NPM
+npm install astro-seo-robots
+# Using Yarn
+yarn add astro-seo-robots
+```
+
+Then, apply this integration to your `astro.config.mjs` file using the integrations property:
+
+```js
+import { defineConfig } from 'astro/config';
+import robots from 'astro-seo-robots';
+
+export default defineConfig({
+  site: 'https://example.com', // used for the sitemap URL
+  integrations: [robots()]
+});
+```
+
+## 🥑 Usage
+
+Run `astro build`, and a `robots.txt` is added to your build output. By default, everything can be crawled:
+
+```plaintext
+User-agent: *
+Allow: /
+
+Sitemap: https://example.com/sitemap-index.xml
+```
+
+The `Sitemap` line is added when your project has a sitemap.
+
+### 🧠 AI crawlers
+
+AI companies use separate crawlers to train their models and to power their search. To stay visible in AI search without being used for training:
+
+```js
+robots({ ai: { training: false } });
+```
+
+| Option        | Blocked crawlers when `false`                                                                                                                                                 |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ai.training` | `Amazonbot`, `Applebot-Extended`, `Bytespider`, `CCBot`, `ClaudeBot`, `cohere-training-data-crawler`, `Google-Extended`, `GPTBot`, `meta-externalagent`, `MistralAI-Training` |
+| `ai.search`   | `Amzn-SearchBot`, `Claude-SearchBot`, `meta-webindexer`, `MistralAI-Index`, `OAI-SearchBot`, `PerplexityBot`                                                                  |
+
+A crawler with its own entry in `rules` is left out of these lists, so your rule wins. For example, to block AI training except for `CCBot`:
+
+```js
+robots({
+  rules: [
+    { userAgent: '*', allow: '/' },
+    { userAgent: 'CCBot', allow: '/' }
+  ],
+  ai: { training: false }
+});
+```
+
+Agents that open a page because a user asked for it, such as `ChatGPT-User` or `Perplexity-User`, are not covered. Most vendors state that these can ignore `robots.txt`.
+
+## ⚙️ Configuration
+
+All options are optional:
+
+```js
+export default defineConfig({
+  site: 'https://example.com',
+  integrations: [
+    robots({
+      rules: [
+        {
+          userAgent: '*',
+          allow: '/admin/help/',
+          disallow: ['/admin/', '/cart']
+        },
+        { userAgent: ['AhrefsBot', 'SemrushBot'], disallow: '/' }
+      ],
+      ai: { training: false, search: true },
+      sitemap: '/my-sitemap.xml'
+    })
+  ]
+});
+```
+
+### 📖 Available Options
+
+| Option        | Type                          | Default                            | Description                                  |
+| ------------- | ----------------------------- | ---------------------------------- | -------------------------------------------- |
+| `rules`       | `RobotsRule[]`                | `[{ userAgent: '*', allow: '/' }]` | Rules for crawlers                           |
+| `ai.training` | `boolean`                     | `true`                             | Set to `false` to block AI training crawlers |
+| `ai.search`   | `boolean`                     | `true`                             | Set to `false` to block AI search crawlers   |
+| `sitemap`     | `string \| string[] \| false` | Detected                           | Sitemap URLs or paths, `false` for none      |
+
+Each rule accepts:
+
+| Property     | Type                 | Description                                                        |
+| ------------ | -------------------- | ------------------------------------------------------------------ |
+| `userAgent`  | `string \| string[]` | Crawler names, or `*` for all the crawlers without their own rule  |
+| `allow`      | `string \| string[]` | Paths that can be crawled                                          |
+| `disallow`   | `string \| string[]` | Paths that can't be crawled                                        |
+| `crawlDelay` | `number`             | Seconds between requests. Many crawlers ignore it, Google included |
+
+A crawler with its own rule ignores the `*` one, so repeat the paths you want to block for it too.
+
+### 🗺️ Sitemap
+
+Without the `sitemap` option, the integration uses:
+
+1. `sitemap-index.xml` or `sitemap.xml`, from your `public` folder or your pages
+2. The sitemap of [`@astrojs/sitemap`][astrojs-sitemap], when it's in your `integrations`
+
+Set the option when your sitemap has another name, for example if you changed `filenameBase` in `@astrojs/sitemap`. Paths start from the root of your domain, so include your `base` if you have one.
+
+## ⚠️ Caveats
+
+- `robots.txt` controls crawling, not indexing. A blocked page can still show up in search results if other sites link to it. To keep a page out, use a `noindex` robots meta tag and let it be crawled.
+- It's not a security measure. Crawlers choose to follow it, and anyone can read the paths it lists.
+- Crawlers only read it at the root of a domain. With a `base`, the file has to be served from `/robots.txt`.
+- The file is generated by `astro build`, it's not available in `astro dev`.
+- A `robots.txt` provided by your project is never overwritten, for example `public/robots.txt` or `src/pages/robots.txt.ts`. Remove it to use this integration.
+
+## 📝 Changelog
+
+Please see the [Changelog](CHANGELOG.md) for more information on what has changed recently.
+
+## 💝 Acknowledgements
+
+- [ai.robots.txt](https://github.com/ai-robots-txt/ai.robots.txt), a community list of AI crawlers
+
+[npm]: https://npmjs.com/package/astro-seo-robots
+[astrojs-sitemap]: https://docs.astro.build/en/guides/integrations-guide/sitemap/
+
+<!-- Readme Badges -->
+
+[version-badge]: https://img.shields.io/npm/v/astro-seo-robots.svg
+[downloads-badge]: https://img.shields.io/npm/dt/astro-seo-robots
+[github-actions]: https://github.com/codiume/orbit/actions
+[github-actions-badge]: https://github.com/codiume/orbit/actions/workflows/node.js.yml/badge.svg
+[typescript]: https://npmjs.com/package/astro-seo-robots
+[typescript-badge]: https://img.shields.io/npm/types/astro-seo-robots
+[makepr]: https://makeapullrequest.com
+[makepr-badge]: https://img.shields.io/badge/PRs-welcome-brightgreen.svg

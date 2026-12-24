@@ -26,6 +26,7 @@
 | [astro-ui-avatars](packages/astro-ui-avatars)   | [![version](https://img.shields.io/npm/v/astro-ui-avatars.svg)](packages/astro-ui-avatars/CHANGELOG.md)   | Generate customizable user avatars with initials from names.                                         | [![downloads][downloads-badge-ui-avatars]][npm-ui-avatars]   |
 | [astro-webhooks](packages/astro-webhooks)       | [![version](https://img.shields.io/npm/v/astro-webhooks.svg)](packages/astro-webhooks/CHANGELOG.md)       | Verify incoming webhooks in Astro endpoints with signature validation, schemas and provider presets. | [![downloads][downloads-badge-webhooks]][npm-webhooks]       |
 | [astro-llms-txt](packages/astro-llms-txt)       | [![version](https://img.shields.io/npm/v/astro-llms-txt.svg)](packages/astro-llms-txt/CHANGELOG.md)       | Generate llms.txt, llms-full.txt and Markdown versions of your Astro pages.                          | [![downloads][downloads-badge-llms-txt]][npm-llms-txt]       |
+| [astro-seo-robots](packages/astro-seo-robots)   | [![version](https://img.shields.io/npm/v/astro-seo-robots.svg)](packages/astro-seo-robots/CHANGELOG.md)   | Generate a robots.txt for your Astro site, with simple rules for AI crawlers.                        | [![downloads][downloads-badge-seo-robots]][npm-seo-robots]   |
 
 ## Versioning
 
@@ -78,3 +79,5 @@ Please see the [LICENSE](LICENSE) for more information.
 [npm-webhooks]: https://npmjs.com/package/astro-webhooks
 [downloads-badge-llms-txt]: https://img.shields.io/npm/dt/astro-llms-txt
 [npm-llms-txt]: https://npmjs.com/package/astro-llms-txt
+[downloads-badge-seo-robots]: https://img.shields.io/npm/dt/astro-seo-robots
+[npm-seo-robots]: https://npmjs.com/package/astro-seo-robots
