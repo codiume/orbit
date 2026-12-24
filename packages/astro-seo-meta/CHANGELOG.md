@@ -1,5 +1,11 @@
 # astro-seo-meta
 
+## 7.1.0
+
+### Minor Changes
+
+- [#1332](https://github.com/codiume/orbit/pull/1332) [`79ed805`](https://github.com/codiume/orbit/commit/79ed805166ce61ca04e75da216a63d93c1525c95) Thanks [@mhdcodes](https://github.com/mhdcodes)! - Add `canonical`, `languageAlternates` and `imageAlt` props
+
 ## 7.0.3
 
 ### Patch Changes
