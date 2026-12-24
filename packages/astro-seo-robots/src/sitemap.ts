@@ -5,7 +5,7 @@ import type {
 } from 'astro';
 import { existsSync } from 'node:fs';
 
-import type { RobotsOptions } from './types';
+import type { ParsedOptions } from './options';
 
 const SITEMAP_FILES = ['sitemap-index.xml', 'sitemap.xml'];
 
@@ -37,14 +37,11 @@ function detectSitemap({ config, routes, dir, base }: Project): string[] {
 
 /** Get the absolute URLs of the sitemaps, detected unless set in the options */
 export function getSitemaps(
-  option: RobotsOptions['sitemap'],
+  option: ParsedOptions['sitemap'],
   project: Project
 ): string[] {
-  if (option === false) return [];
-
   const { config, logger } = project;
-  const sitemaps =
-    option === undefined ? detectSitemap(project) : [option].flat();
+  const sitemaps = option ?? detectSitemap(project);
   const urls = sitemaps.filter((url) => URL.canParse(url, config.site));
   if (urls.length < sitemaps.length) {
     logger.warn(

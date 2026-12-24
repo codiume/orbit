@@ -92,32 +92,6 @@ Crawl-delay: 0
       'User-agent: *\nDisallow:\n'
     );
   });
-
-  it.each([
-    [{ userAgent: [] }, 'missing its `userAgent`'],
-    [{ userAgent: 'Googlebot/2.1' }, 'Invalid user agent'],
-    [{ userAgent: 'a\nDisallow: /' }, 'Invalid user agent'],
-    [{ userAgent: '*', disallow: 'admin' }, 'Invalid path "admin"'],
-    [{ userAgent: '*', allow: '/a\nDisallow: /' }, 'Invalid path'],
-    [{ userAgent: '*', disallow: '/a#b' }, 'Invalid path'],
-    [{ userAgent: '*', crawlDelay: -1 }, 'Invalid crawl delay'],
-    [{ userAgent: '*', crawlDelay: NaN }, 'Invalid crawl delay'],
-    [{ userAgent: '*', crawlDelay: Infinity }, 'Invalid crawl delay']
-  ])('rejects %j', async (rule, message) => {
-    await expect(run({ rules: [rule] })).rejects.toThrow(message);
-  });
-});
-
-describe('repeated crawlers', () => {
-  it.each([
-    [[{ userAgent: '*' }, { userAgent: '*', disallow: '/a' }], '"*"'],
-    [[{ userAgent: ['a', 'Bot'] }, { userAgent: 'bot' }], '"bot"'],
-    [[{ userAgent: ['a', 'a'] }], '"a"']
-  ])('rejects %j', async (rules, name) => {
-    await expect(run({ rules })).rejects.toThrow(
-      `${name} is listed more than once`
-    );
-  });
 });
 
 describe('ai', () => {
@@ -130,7 +104,9 @@ describe('ai', () => {
     expect(training).not.toContain('OAI-SearchBot');
 
     const search = await run({ ai: { training: true, search: false } });
-    expect(search).toContain('# AI search\n');
+    expect(search).toMatch(
+      /\n# AI search\n(User-agent: [\w-]+\n)+Disallow: \/\n$/
+    );
     expect(search).toContain('User-agent: OAI-SearchBot\n');
     expect(search).not.toContain('GPTBot');
   });
@@ -204,16 +180,56 @@ Disallow: /drafts/
   });
 });
 
-describe('option types', () => {
+describe('invalid options', () => {
+  const rule = (rule: object) => ({ rules: [{ userAgent: '*', ...rule }] });
+
   it.each([
-    [{ ai: false }, '`ai` must be an object'],
-    [{ ai: { training: 'no' } }, '`ai.training` must be `true` or `false`'],
-    [{ contentSignal: null }, '`contentSignal` must be an object'],
-    [{ contentSignal: { aiTrain: 'no' } }, '`contentSignal.aiTrain` must be']
-  ])('rejects %j', async (options, message) => {
-    await expect(run(options as unknown as RobotsOptions)).rejects.toThrow(
-      message
+    [
+      rule({ userAgent: undefined }),
+      'Add a crawler name',
+      'rules[0].userAgent'
+    ],
+    [rule({ userAgent: [] }), 'Add a crawler name', 'rules[0].userAgent'],
+    [rule({ userAgent: 'Googlebot/2.1' }), 'crawler name only', 'userAgent[0]'],
+    [
+      rule({ userAgent: 'a\nDisallow: /' }),
+      'crawler name only',
+      'userAgent[0]'
+    ],
+    [rule({ disallow: 'admin' }), 'must start with "/"', 'disallow[0]'],
+    [rule({ disallow: ['/', '/a#b'] }), 'must start with "/"', 'disallow[1]'],
+    [rule({ allow: '/a\nDisallow: /' }), 'must start with "/"', 'allow[0]'],
+    [rule({ crawlDelay: -1 }), 'expected number to be >=0', 'crawlDelay'],
+    [rule({ crawlDelay: NaN }), 'expected number', 'crawlDelay'],
+    [rule({ crawlDelay: Infinity }), 'expected number', 'crawlDelay'],
+    [rule({ Disallow: '/' }), 'Unrecognized key: "Disallow"', 'rules[0]'],
+    [
+      { rules: [{ userAgent: '*' }, { userAgent: '*' }] },
+      '"*" is listed',
+      'rules'
+    ],
+    [{ rules: [{ userAgent: ['a', 'A'] }] }, '"A" is listed', 'rules'],
+    [{ ai: false }, 'expected object', 'ai'],
+    [{ ai: { training: 'no' } }, 'expected boolean', 'ai.training'],
+    [{ contentSignal: null }, 'expected object', 'contentSignal'],
+    [{ contentSignal: { aiTrain: 'no' } }, 'expected boolean', 'aiTrain'],
+    [{ contentSignal: { 'ai-train': false } }, '"ai-train"', 'contentSignal'],
+    [{ sitemap: true }, 'expected string', 'sitemap[0]'],
+    [{ sitemap: '' }, 'Use a full URL', 'sitemap[0]'],
+    [{ sitemap: ['/a.xml', 'https://'] }, 'Use a full URL', 'sitemap[1]'],
+    [{ sitemaps: '/a.xml' }, 'Unrecognized key: "sitemaps"', '']
+  ])('rejects %j', async (options, message, path) => {
+    const error = await run(options as unknown as RobotsOptions).catch(
+      (error: Error) => error.message
     );
+    expect(error).toContain('[astro-seo-robots] Invalid options\n');
+    expect(error).toContain(message);
+    expect(error).toContain(path);
+  });
+
+  it('reports all the problems at once', async () => {
+    const options = { ai: false, sitemap: true } as unknown as RobotsOptions;
+    await expect(run(options)).rejects.toThrow(/at ai\n[^]*at sitemap/);
   });
 });
 

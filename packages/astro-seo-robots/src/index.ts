@@ -7,6 +7,7 @@ import { existsSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
+import { parseOptions, type ParsedOptions } from './options';
 import { renderRobotsTxt, renderRules } from './output';
 import { getSitemaps } from './sitemap';
 import type { RobotsOptions } from './types';
@@ -22,7 +23,7 @@ const INTEGRATION_NAME = 'astro-seo-robots' as const;
  */
 function Plugin(options: RobotsOptions = {}): AstroIntegration {
   let config: AstroConfig;
-  let rules: string[];
+  let parsed: ParsedOptions;
   let routes: IntegrationResolvedRoute[] = [];
 
   return {
@@ -31,7 +32,7 @@ function Plugin(options: RobotsOptions = {}): AstroIntegration {
       'astro:config:done': ({ config: cfg }) => {
         config = cfg;
         // Report invalid options right away, in dev too
-        rules = renderRules(options);
+        parsed = parseOptions(options);
       },
       'astro:routes:resolved': ({ routes: resolved }) => {
         routes = resolved;
@@ -57,7 +58,7 @@ function Plugin(options: RobotsOptions = {}): AstroIntegration {
           );
         }
 
-        const sitemaps = getSitemaps(options.sitemap, {
+        const sitemaps = getSitemaps(parsed.sitemap, {
           config,
           routes,
           dir,
@@ -66,7 +67,7 @@ function Plugin(options: RobotsOptions = {}): AstroIntegration {
         });
         await writeFile(
           fileURLToPath(file),
-          renderRobotsTxt(rules, sitemaps),
+          renderRobotsTxt(renderRules(parsed), sitemaps),
           'utf8'
         );
         logger.info('Generated robots.txt');
