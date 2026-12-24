@@ -21,7 +21,7 @@ Paste this into your AI coding tool and let it handle the setup:
 ### Set up a webhook endpoint
 
 ```text
-Install astro-webhooks in this Astro project, then read `node_modules/astro-webhooks/README.md` to learn the API. Ask me which provider will send webhooks (GitHub, Slack, Stripe, Shopify or a custom one) and which events I care about. Create an endpoint under `src/pages/webhooks/` that exports `POST = defineWebhook(...)` with the matching preset, and read the signing secret from an environment variable declared with `astro:env` (or from `ctx.locals.runtime.env` on Cloudflare). Make sure the project has an adapter and the endpoint is not prerendered.
+Install astro-webhooks in this Astro project, then read `node_modules/astro-webhooks/AGENTS.md` to learn the API. Ask me which provider will send webhooks (GitHub, Slack, Stripe, Shopify or a custom one) and which events I care about. Create an endpoint under `src/pages/webhooks/` that exports `POST = defineWebhook(...)` with the matching preset, and read the signing secret from an environment variable declared with `astro:env` (or from `ctx.locals.runtime.env` on Cloudflare). Make sure the project has an adapter and the endpoint is not prerendered.
 ```
 
 Then define the payload. A schema turns unexpected payloads into a `400` instead of a crash inside your handler:
@@ -70,24 +70,27 @@ export const prerender = false; // only needed in static output mode
 
 export const POST = defineWebhook({
   ...github({ signingSecret: () => getSecret('GITHUB_WEBHOOK_SECRET') }),
-  schema: z.object({ action: z.string() }).passthrough(),
+  // `ref` is only sent with some events, GitHub also sends a `ping` on setup
+  schema: z.object({ ref: z.string().optional() }).passthrough(),
   handle: async ({ payload, request }) => {
     if (request.headers.get('x-github-event') !== 'push') return; // ignore
-    // ...do the work. Throw to make the sender retry (500).
+    // ...do the work. Throw to respond with a 500.
   }
 });
 ```
 
 `defineWebhook` handles each request in this order: verify signature → parse body → validate schema → `handle`.
 
-| Outcome                                       | Status                |
-| --------------------------------------------- | --------------------- |
-| `handle` returns nothing                      | `200`                 |
-| `handle` returns a `Response`                 | that response         |
-| Invalid or missing signature                  | `401`                 |
-| Body is not valid JSON, or the schema rejects | `400`                 |
-| `handle` throws                               | `500`, sender retries |
-| Signing secret missing or empty               | `500`                 |
+| Outcome                                       | Status        |
+| --------------------------------------------- | ------------- |
+| `handle` returns nothing                      | `200`         |
+| `handle` returns a `Response`                 | that response |
+| Invalid or missing signature                  | `401`         |
+| Body is not valid JSON, or the schema rejects | `400`         |
+| `handle` throws                               | `500`         |
+| Signing secret missing or empty               | `500`         |
+
+Many providers retry after a `500`, but GitHub doesn't redeliver failed webhooks automatically. [Redeliver them](https://docs.github.com/en/webhooks/using-webhooks/handling-failed-webhook-deliveries) manually or with a script.
 
 A missing secret never means "accept everything". The endpoint fails closed with a `500`.
 

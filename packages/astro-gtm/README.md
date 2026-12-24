@@ -16,7 +16,7 @@ Paste this into your AI coding tool and let it handle the setup:
 ### Set up Google Tag Manager
 
 ```text
-Install astro-gtm in this Astro project, then read `node_modules/astro-gtm/README.md` to learn the API. Add the `GoogleTagManager` component from `astro-gtm` inside the `<body>` of my main layout so it runs on every page. Read the container ID from a `PUBLIC_GTM_ID` environment variable: add it to `.env` (and `.env.example` if there is one) and type it in `src/env.d.ts`. Ask me for my GTM container ID if you can't find one in the project, and don't enable it in dev mode unless I ask.
+Install astro-gtm in this Astro project, then read `node_modules/astro-gtm/AGENTS.md` to learn the API. Add the `GoogleTagManager` component from `astro-gtm` inside the `<body>` of my main layout so it runs on every page. Read the container ID from a `PUBLIC_GTM_ID` environment variable: add it to `.env` (and `.env.example` if there is one) and type it in `src/env.d.ts`. Ask me for my GTM container ID if you can't find one in the project, and don't enable it in dev mode unless I ask.
 ```
 
 Then sort out consent. Tags fire on the first page view, so it is worth deciding this before anything goes live:

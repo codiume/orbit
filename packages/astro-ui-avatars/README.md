@@ -17,7 +17,7 @@ Paste this into your AI coding tool and let it handle the setup:
 ### Set up avatars
 
 ```text
-Install astro-ui-avatars in this Astro project, then read `node_modules/astro-ui-avatars/README.md` to learn the props. Find where this app shows users, authors or team members without a photo, and render the `Avatar` component from `astro-ui-avatars` there with the person's `name`. Keep real photos where they exist and use `Avatar` as the fallback.
+Install astro-ui-avatars in this Astro project, then read `node_modules/astro-ui-avatars/AGENTS.md` to learn the props. Find where this app shows users, authors or team members without a photo, and render the `Avatar` component from `astro-ui-avatars` there with the person's `name`. Keep real photos where they exist and use `Avatar` as the fallback.
 ```
 
 Then match the app's look. Avatars repeat across the UI, so it is worth settling the style once:
@@ -101,7 +101,7 @@ import { Avatar } from 'astro-ui-avatars';
 | `color`      | `false`  | `#FFFFFF`  | The text color of the avatar.                                   |
 | `length`     | `false`  | `2`        | The number of initials to display.                              |
 | `fontSize`   | `false`  | `0.5`      | The font size of the initials in percentage. Between 0.1 and 1. |
-| `rounded`    | `false`  | `true`     | Whether the avatar should have rounded corners.                 |
+| `rounded`    | `false`  | `false`    | Whether the avatar should have rounded corners.                 |
 | `uppercase`  | `false`  | `true`     | Whether the initials should be in uppercase.                    |
 | `bold`       | `false`  | `true`     | Whether the initials should be bold.                            |
 

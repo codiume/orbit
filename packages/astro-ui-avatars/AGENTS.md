@@ -32,7 +32,7 @@ import { Avatar } from 'astro-ui-avatars';
 | `color`      | No       | `#FFFFFF`  | Text color                                 |
 | `length`     | No       | `2`        | Number of initials                         |
 | `fontSize`   | No       | `0.5`      | Font size (0.1-1)                          |
-| `rounded`    | No       | `true`     | Rounded corners                            |
+| `rounded`    | No       | `false`    | Rounded corners                            |
 | `uppercase`  | No       | `true`     | Uppercase initials                         |
 | `bold`       | No       | `true`     | Bold text                                  |
 

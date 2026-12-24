@@ -34,11 +34,31 @@ import { Schema } from 'astro-seo-schema';
 </html>
 ```
 
+Use `@graph` for several items, and the `schema-dts` types to catch mistakes:
+
+```astro
+---
+import { Schema } from 'astro-seo-schema';
+import type { Graph } from 'schema-dts';
+
+const item: Graph = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', name: 'Name', url: 'https://example.com' },
+    { '@type': 'Organization', name: 'Name', url: 'https://example.com' }
+  ]
+};
+---
+
+<Schema item={item} />
+```
+
 ## API Props
 
-| Prop   | Required | Type   | Description               |
-| ------ | -------- | ------ | ------------------------- |
-| `item` | Yes      | object | Schema.org JSON-LD object |
+| Prop    | Required | Type               | Description                    |
+| ------- | -------- | ------------------ | ------------------------------ |
+| `item`  | Yes      | object             | Schema.org JSON-LD object      |
+| `space` | No       | `string \| number` | Indentation of the JSON output |
 
 ## Build
 

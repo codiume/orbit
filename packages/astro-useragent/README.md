@@ -20,7 +20,7 @@ Paste this into your AI coding tool and let it handle the setup:
 ### Set up user agent detection
 
 ```text
-Install astro-useragent in this Astro project, then read `node_modules/astro-useragent/README.md` to learn the API. Ask me what I want to detect (mobile vs desktop, a specific browser, bots or AI crawlers) and whether that should happen on the server or in the browser. On the server, call `useUserAgent` from `astro-useragent` with `Astro.request.headers.get('user-agent')` in on-demand pages or endpoints; in the browser, call it with `navigator.userAgent` in a client script.
+Install astro-useragent in this Astro project, then read `node_modules/astro-useragent/AGENTS.md` to learn the API. Ask me what I want to detect (mobile vs desktop, a specific browser, bots or AI crawlers) and whether that should happen on the server or in the browser. On the server, call `useUserAgent` from `astro-useragent` with `Astro.request.headers.get('user-agent')` in on-demand pages or endpoints; in the browser, call it with `navigator.userAgent` in a client script.
 ```
 
 Then check the fallback. User agent strings can be missing or spoofed, so the default path matters as much as the detection:
@@ -131,10 +131,10 @@ const { source, isMobile } = useUserAgent(uaString);
 In the example below, an API route is used to redirect a user to a different mobile page when he is using a mobile client, otherwise it serves the normal content.
 
 ```typescript
-import type { APIContext } from 'astro';
+import type { APIRoute } from 'astro';
 import { useUserAgent } from 'astro-useragent';
 
-export async function get({ request }: APIContext) {
+export const GET: APIRoute = ({ request }) => {
   const uaString = request.headers.get('user-agent');
   const { isMobile } = useUserAgent(uaString);
 
@@ -149,7 +149,7 @@ export async function get({ request }: APIContext) {
   return new Response(JSON.stringify(greetings), {
     status: 200
   });
-}
+};
 ```
 
 > **Note** Read more about Astro API routes here: [Astro Docs](https://docs.astro.build/en/guides/server-side-rendering/#api-routes)

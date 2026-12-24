@@ -1,0 +1,64 @@
+{
+  "name": "astro-llms-txt",
+  "description": "Generate llms.txt, llms-full.txt and Markdown versions of your Astro pages",
+  "version": "0.0.1-beta",
+  "homepage": "https://github.com/codiume/orbit",
+  "bugs": "https://github.com/codiume/orbit/issues",
+  "author": "codiume",
+  "license": "MIT",
+  "keywords": [
+    "astro",
+    "astro-component",
+    "astro-integration",
+    "seo",
+    "llms",
+    "llms-txt",
+    "llms-full-txt",
+    "markdown"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/codiume/orbit.git",
+    "directory": "packages/astro-llms-txt"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "check-types": "tsc",
+    "check-exports": "attw --pack . --profile esm-only",
+    "typecheck": "pnpm check-types && pnpm check-exports"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "AGENTS.md"
+  ],
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
+  },
+  "peerDependencies": {
+    "astro": "^7.0.0"
+  },
+  "dependencies": {
+    "hast-util-select": "^6.0.4",
+    "hast-util-to-string": "^3.0.1",
+    "picomatch": "^4.0.7",
+    "rehype-parse": "^9.0.1",
+    "rehype-remark": "^10.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-stringify": "^11.0.0",
+    "unified": "^11.0.5",
+    "unist-util-visit": "^5.0.0"
+  },
+  "devDependencies": {
+    "@types/hast": "^3.0.4",
+    "@types/picomatch": "^4.0.2"
+  }
+}

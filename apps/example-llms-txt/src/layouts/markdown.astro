@@ -1,0 +1,7 @@
+---
+import Layout from './main.astro';
+
+const { title, description } = Astro.props.frontmatter;
+---
+
+<Layout title={title} description={description}><slot /></Layout>

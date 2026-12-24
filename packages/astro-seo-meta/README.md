@@ -17,7 +17,7 @@ Paste this into your AI coding tool and let it handle the setup:
 ### Set up SEO meta tags
 
 ```text
-Install astro-seo-meta in this Astro project, then read `node_modules/astro-seo-meta/README.md` to learn the props. Add the `Seo` component from `astro-seo-meta` to the `<head>` of my base layout and expose `title`, `description` and a share image as layout props so each page can set its own. Remove any hand-written `<title>`, description, Open Graph or Twitter tags that `<Seo>` now renders, so nothing is duplicated.
+Install astro-seo-meta in this Astro project, then read `node_modules/astro-seo-meta/AGENTS.md` to learn the props. Add the `Seo` component from `astro-seo-meta` to the `<head>` of my base layout and expose `title`, `description` and a share image as layout props so each page can set its own. Remove any hand-written `<title>`, description, Open Graph or Twitter tags that `<Seo>` now renders, so nothing is duplicated.
 ```
 
 Then fill in the content. Search engines and link previews show whatever is there, so it is worth one pass over every page:
