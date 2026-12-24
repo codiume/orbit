@@ -171,7 +171,7 @@ A sitemap is optional. If your project has one, search engines can find it from 
 Sitemap: https://example.com/sitemap-index.xml
 ```
 
-This link must be a full URL, so set `site` in your Astro config. Without it, the line is left out and a warning is shown.
+This link must be a full URL, so set `site` in your Astro config, or use a full URL in the `sitemap` option. Otherwise the line is left out and a warning is shown.
 
 The integration looks for:
 
