@@ -66,13 +66,17 @@ export function renderRules({
   ai = {},
   contentSignal = {}
 }: RobotsOptions): string[] {
-  // Crawlers combine the rules matching their name, so a crawler with its own
-  // rule is left out of the AI ones
-  const configured = new Set(
-    rules.flatMap(({ userAgent }) =>
-      toArray(userAgent).map((name) => name.toLowerCase())
-    )
-  );
+  const configured = new Set<string>();
+  for (const name of rules.flatMap(({ userAgent }) => toArray(userAgent))) {
+    // Some crawlers only read the first rule matching their name
+    if (configured.has(name.toLowerCase())) {
+      throw new Error(
+        `[astro-seo-robots] "${name}" is listed more than once in \`rules\`, keep it in a single rule`
+      );
+    }
+    configured.add(name.toLowerCase());
+  }
+  // For the same reason, a crawler with its own rule is left out of the AI ones
   const block = (kind: keyof typeof AI_CRAWLERS) => {
     const userAgent = AI_CRAWLERS[kind].filter(
       (name) => !configured.has(name.toLowerCase())

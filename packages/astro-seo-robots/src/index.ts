@@ -36,16 +36,13 @@ function Plugin(options: RobotsOptions = {}): AstroIntegration {
       'astro:routes:resolved': ({ routes: resolved }) => {
         routes = resolved;
       },
-      'astro:build:done': async ({ dir, assets, logger }) => {
+      'astro:build:done': async ({ dir, logger }) => {
         const file = new URL('robots.txt', dir);
         const hasRoute = (path: string) =>
           routes.some(({ pattern }) => pattern === path);
 
-        if (
-          hasRoute('/robots.txt') ||
-          [...assets.values()].flat().some(({ href }) => href === file.href) ||
-          existsSync(new URL('robots.txt', config.publicDir))
-        ) {
+        // Includes the public folder, already copied to the build output
+        if (hasRoute('/robots.txt') || existsSync(file)) {
           logger.warn(
             'Skipped robots.txt, your project already provides it. Remove it to use this integration'
           );

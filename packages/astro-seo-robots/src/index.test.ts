@@ -30,8 +30,7 @@ async function add(path: string, content = '') {
 async function run(
   options?: RobotsOptions,
   config: Partial<AstroConfig> = {},
-  routes: Array<Partial<IntegrationResolvedRoute>> = [],
-  assets = new Map<string, URL[]>()
+  routes: Array<Partial<IntegrationResolvedRoute>> = []
 ) {
   const { hooks } = robots(options);
   const call = (name: keyof typeof hooks, params: unknown) =>
@@ -43,18 +42,20 @@ async function run(
       site: 'https://example.com',
       base: '/',
       integrations: [],
-      publicDir: pathToFileURL(join(root, 'public/')),
       ...config
     }
   });
   await call('astro:build:done', {
     dir: pathToFileURL(join(root, 'dist/')),
-    assets,
     logger
   });
 
   const file = join(root, 'dist/robots.txt');
-  return existsSync(file) ? readFile(file, 'utf8') : undefined;
+  if (!existsSync(file)) return undefined;
+  const content = await readFile(file, 'utf8');
+  // Astro empties the build output before each build
+  await rm(file);
+  return content;
 }
 
 const sitemapIntegration = [{ name: '@astrojs/sitemap', hooks: {} }];
@@ -104,6 +105,18 @@ Crawl-delay: 0
     [{ userAgent: '*', crawlDelay: Infinity }, 'Invalid crawl delay']
   ])('rejects %j', async (rule, message) => {
     await expect(run({ rules: [rule] })).rejects.toThrow(message);
+  });
+});
+
+describe('repeated crawlers', () => {
+  it.each([
+    [[{ userAgent: '*' }, { userAgent: '*', disallow: '/a' }], '"*"'],
+    [[{ userAgent: ['a', 'Bot'] }, { userAgent: 'bot' }], '"bot"'],
+    [[{ userAgent: ['a', 'a'] }], '"a"']
+  ])('rejects %j', async (rules, name) => {
+    await expect(run({ rules })).rejects.toThrow(
+      `${name} is listed more than once`
+    );
   });
 });
 
@@ -244,8 +257,7 @@ describe('sitemap', () => {
 });
 
 describe('existing robots.txt', () => {
-  it('keeps the one from the public folder', async () => {
-    await add('public/robots.txt', 'mine');
+  it('keeps the one from the build output', async () => {
     await add('dist/robots.txt', 'mine');
 
     expect(await run()).toBe('mine');
@@ -255,19 +267,5 @@ describe('existing robots.txt', () => {
   it('keeps the one from an endpoint', async () => {
     expect(await run({}, {}, [{ pattern: '/robots.txt' }])).toBeUndefined();
     expect(logger.warn).toHaveBeenCalledOnce();
-  });
-
-  it('keeps the one from a dynamic endpoint', async () => {
-    await add('dist/robots.txt', 'mine');
-    const file = pathToFileURL(join(root, 'dist/robots.txt'));
-
-    expect(
-      await run(
-        {},
-        {},
-        [{ pattern: '/[file].txt' }],
-        new Map([['/[file].txt', [file]]])
-      )
-    ).toBe('mine');
   });
 });

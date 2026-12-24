@@ -55,6 +55,7 @@ robots({
 ```
 
 - `userAgent` is the crawler name only: `Googlebot`, not `Googlebot/2.1`.
+- Each crawler can only be in one rule, otherwise an error is thrown.
 - Paths start with `/` or `*`, without `site`. Include `base` when there is one.
 - A crawler with its own rule ignores the `*` rule, and is left out of the `ai` options.
 - Don't block a page to remove it from search results, use a `noindex` meta tag instead.
