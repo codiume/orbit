@@ -41,17 +41,8 @@ function Plugin(options: RobotsOptions = {}): AstroIntegration {
         const hasRoute = (path: string) =>
           routes.some(({ pattern }) => pattern === path);
 
-        // On-demand endpoints have no file, e.g. `[file].txt.ts`
-        const hasEndpoint = routes.some(
-          ({ type, isPrerendered, pattern, patternRegex }) =>
-            type === 'endpoint' &&
-            !isPrerendered &&
-            pattern.endsWith('.txt') &&
-            patternRegex.test('/robots.txt')
-        );
-
         // Includes the public folder, already copied to the build output
-        if (hasRoute('/robots.txt') || hasEndpoint || existsSync(file)) {
+        if (hasRoute('/robots.txt') || existsSync(file)) {
           logger.warn(
             'Skipped robots.txt, your project already provides it. Remove it to use this integration'
           );
