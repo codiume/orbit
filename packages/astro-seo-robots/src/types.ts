@@ -1,3 +1,4 @@
+/** Without `allow` and `disallow`, everything can be crawled */
 export interface RobotsRule {
   /** Crawler name(s) the rule applies to, `*` for the ones without a rule */
   userAgent: string | string[];

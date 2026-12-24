@@ -162,6 +162,8 @@ Each rule accepts:
 | `disallow`   | `string \| string[]` | Paths that can't be crawled                                        |
 | `crawlDelay` | `number`             | Seconds between requests. Many crawlers ignore it, Google included |
 
+A rule without `allow` and `disallow` lets the crawler read everything, and is written as `Allow: /`.
+
 A crawler with its own rule ignores the `*` one, so repeat the paths you want to block for it too. Each crawler can only be in one rule, since some crawlers ignore the other ones.
 
 ### 🗺️ Sitemap

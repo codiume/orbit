@@ -56,6 +56,7 @@ function renderRule(rule: RobotsRule, contentSignal: string[] = []) {
   return [
     ...toArray(userAgent).map((name) => `User-agent: ${name}`),
     ...contentSignal,
+    // Without a path, the crawler would be read as part of the next rule
     ...(lines.length > 0 ? lines : ['Allow: /']),
     ...(crawlDelay === undefined ? [] : [`Crawl-delay: ${crawlDelay}`])
   ].join('\n');
