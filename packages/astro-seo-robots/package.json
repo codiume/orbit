@@ -1,7 +1,7 @@
 {
   "name": "astro-seo-robots",
   "description": "Generate a robots.txt for your Astro site, with simple rules for AI crawlers",
-  "version": "0.0.1-beta",
+  "version": "1.0.0",
   "homepage": "https://github.com/codiume/orbit",
   "bugs": "https://github.com/codiume/orbit/issues",
   "author": "codiume",
