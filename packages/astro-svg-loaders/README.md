@@ -15,7 +15,7 @@ Paste this into your AI coding tool and let it handle the setup:
 ### Set up loading indicators
 
 ```text
-Install astro-svg-loaders in this Astro project, then read `node_modules/astro-svg-loaders/README.md`. List every place this app shows a loading state (spinners, "Loading..." text, `Suspense`/`server:defer` fallbacks, form submit buttons) and show me the list. Don't replace anything yet.
+Install astro-svg-loaders in this Astro project, then read `node_modules/astro-svg-loaders/AGENTS.md`. List every place this app shows a loading state (spinners, "Loading..." text, `Suspense`/`server:defer` fallbacks, form submit buttons) and show me the list. Don't replace anything yet.
 ```
 
 Then pick a look. The loaders draw in white and take no props, so the style and the background they sit on are worth one question:

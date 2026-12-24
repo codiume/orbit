@@ -1,12 +1,12 @@
-import type { APIContext } from 'astro';
+import type { APIRoute } from 'astro';
 import { useUserAgent } from 'astro-useragent';
 
-export async function get({ request }: APIContext) {
+export const GET: APIRoute = ({ request }) => {
   const uaString = request.headers.get('user-agent');
   const { isMobile } = useUserAgent(uaString);
 
   if (isMobile) {
-    return Response.redirect('mobile.example.com', 307);
+    return Response.redirect('https://mobile.example.com', 307);
   }
 
   const greetings = {
@@ -16,4 +16,4 @@ export async function get({ request }: APIContext) {
   return new Response(JSON.stringify(greetings), {
     status: 200
   });
-}
+};
