@@ -6,12 +6,10 @@ import rehypeRemark from 'rehype-remark';
 import remarkGfm from 'remark-gfm';
 import remarkStringify from 'remark-stringify';
 import { unified } from 'unified';
-import { SKIP, visit } from 'unist-util-visit';
+import { EXIT, SKIP, visit } from 'unist-util-visit';
 
 // Elements that carry no meaningful content once converted to Markdown
-const IGNORED_SELECTORS = [
-  '[data-llms-ignore]',
-  '[aria-hidden="true"]',
+const IGNORED_TAGS = new Set([
   'script',
   'style',
   'noscript',
@@ -24,16 +22,23 @@ const IGNORED_SELECTORS = [
   'audio',
   'button',
   'select',
-  'textarea',
-  // Checkboxes are kept, they are used by GFM task lists
-  'input:not([type="checkbox"])',
-  'img[src^="data:"]',
-  // Starlight links next to headings
-  '.sl-anchor-link'
-];
+  'textarea'
+]);
 
-// Site-wide chrome, only relevant when a page has no content element
-const BODY_SELECTORS = ['body > header', 'body > footer'];
+// Runs on every element, plain checks are much faster than CSS selectors
+function isIgnored({ tagName, properties }: Element) {
+  return (
+    IGNORED_TAGS.has(tagName) ||
+    properties.dataLlmsIgnore !== undefined ||
+    properties.ariaHidden === 'true' ||
+    // Checkboxes are kept, they are used by GFM task lists
+    (tagName === 'input' && properties.type !== 'checkbox') ||
+    (tagName === 'img' && String(properties.src).startsWith('data:')) ||
+    // Starlight links next to headings
+    (Array.isArray(properties.className) &&
+      properties.className.includes('sl-anchor-link'))
+  );
+}
 
 const parser = unified().use(rehypeParse);
 const converter = unified()
@@ -61,11 +66,32 @@ export interface ExtractOptions {
 const text = (node: Element | undefined) =>
   (node && toString(node).replace(/\s+/g, ' ').trim()) || undefined;
 
+const childElements = (node: Root | Element | undefined, tagName: string) =>
+  (node?.children ?? []).filter(
+    (child): child is Element =>
+      child.type === 'element' && child.tagName === tagName
+  );
+
+/** Get `<head>` or `<body>` */
+const getSection = (tree: Root, tagName: 'head' | 'body') =>
+  childElements(childElements(tree, 'html')[0], tagName)[0];
+
+function findTag(tree: Root | Element, tagName: string) {
+  let found: Element | undefined;
+  visit(tree, 'element', (node) => {
+    if (node.tagName !== tagName) return;
+    found = node;
+    return EXIT;
+  });
+  return found;
+}
+
 export function parseHtml(html: string): ParsedHtml {
   const tree = parser.parse(html);
   // Tags such as `<noscript><img></noscript>` end the head early, the parser
   // then moves the remaining ones to the body
-  const metas = selectAll('head > meta, body > meta', tree);
+  const sections = [getSection(tree, 'head'), getSection(tree, 'body')];
+  const metas = sections.flatMap((node) => childElements(node, 'meta'));
 
   const metaAll = (key: string) =>
     metas
@@ -97,18 +123,22 @@ export function parseHtml(html: string): ParsedHtml {
 
   return {
     tree,
-    title: text(select('head > title, body > title', tree)),
+    title: text(sections.flatMap((node) => childElements(node, 'title'))[0]),
     siteName: meta('og:site_name'),
     description: meta('description') ?? meta('og:description'),
     skip: isRedirect || robots.includes('noindex') || robots.includes('none')
   };
 }
 
-function normalizeCode(pre: Element) {
-  const code = pre.children.find(
-    (child): child is Element =>
-      child.type === 'element' && child.tagName === 'code'
+const hasOnlySpans = (node: Element): boolean =>
+  node.children.every(
+    (child) =>
+      child.type !== 'element' ||
+      (child.tagName === 'span' && hasOnlySpans(child))
   );
+
+function normalizeCode(pre: Element) {
+  const code = childElements(pre, 'code')[0];
   if (!code) return;
 
   // Shiki sets the language on <pre>, Markdown tools expect it on <code>
@@ -123,6 +153,9 @@ function normalizeCode(pre: Element) {
       .map((line) => toString(line).replace(/\n$/, ''))
       .join('\n');
     code.children = [{ type: 'text', value }];
+  } else if (hasOnlySpans(code)) {
+    // Highlighted code has thousands of them, which are slow to convert
+    code.children = [{ type: 'text', value: toString(code) }];
   }
 }
 
@@ -132,19 +165,27 @@ export function extractContent(
   { resolveUrl, contentSelector, ignoreSelectors = [] }: ExtractOptions
 ): { heading?: string; root: Root } {
   const main =
-    (contentSelector && select(contentSelector, tree)) || select('main', tree);
-  const ignored = [
-    ...IGNORED_SELECTORS,
-    ...ignoreSelectors,
-    ...(main ? [] : BODY_SELECTORS)
-  ];
+    (contentSelector && select(contentSelector, tree)) || findTag(tree, 'main');
+  const body = getSection(tree, 'body');
 
   // Selectors are matched on the whole document, so that they can rely on
   // ancestors of the content element
-  const removed = new Set<Element>(selectAll(ignored.join(','), tree));
+  const removed = new Set<Element>(
+    ignoreSelectors.length > 0 ? selectAll(ignoreSelectors.join(','), tree) : []
+  );
+  if (!main) {
+    // Site-wide chrome, only relevant when a page has no content element
+    for (const tagName of ['header', 'footer']) {
+      for (const node of childElements(body, tagName)) removed.add(node);
+    }
+  }
 
   visit(tree, 'element', (node, index, parent) => {
-    if (parent && index !== undefined && removed.has(node)) {
+    if (
+      parent &&
+      index !== undefined &&
+      (isIgnored(node) || removed.has(node))
+    ) {
       parent.children.splice(index, 1);
       return [SKIP, index];
     }
@@ -169,7 +210,7 @@ export function extractContent(
   visit(tree, 'element', (node, index, parent) => {
     if (node.tagName === 'pre') {
       normalizeCode(node);
-    } else if (node.tagName === 'a' && !text(node) && !select('img', node)) {
+    } else if (node.tagName === 'a' && !text(node) && !findTag(node, 'img')) {
       const label = String(node.properties.ariaLabel ?? '').trim();
       if (label) {
         node.children = [{ type: 'text', value: label }];
@@ -181,7 +222,7 @@ export function extractContent(
   });
 
   // The content element itself, or one of its ancestors, can be ignored
-  const content = main ?? select('body', tree);
+  const content = main ?? body;
   let isAttached = false;
   visit(tree, 'element', (node) => {
     if (node === content) isAttached = true;
@@ -191,7 +232,7 @@ export function extractContent(
     type: 'root',
     children: content && isAttached ? [content] : []
   };
-  const heading = text(select('h1', root) ?? select('h1', tree));
+  const heading = text(findTag(root, 'h1') ?? findTag(tree, 'h1'));
 
   return { heading, root };
 }
@@ -207,7 +248,7 @@ const HEAD_END =
 /** Insert tags before `</head>`, leaving the rest of the document untouched */
 export function injectHead(html: string, tree: Root, tags: string[]): string {
   const missing = tags.filter((tag) => !html.includes(tag));
-  const end = select('head', tree)?.position?.end.offset;
+  const end = getSection(tree, 'head')?.position?.end.offset;
   if (missing.length === 0 || end === undefined) return html;
 
   const start = end - '</head>'.length;
