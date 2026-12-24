@@ -27,16 +27,17 @@ export default {
 };
 ```
 
-A `robots.txt` provided by the project (`public/robots.txt`, `src/pages/robots.txt.ts`) is never overwritten, and the options are then ignored. Move its rules to the options, then remove it.
+A `robots.txt` provided by the project (`public/robots.txt`, `src/pages/robots.txt.ts`) is never overwritten, and nothing is generated. Invalid rules still throw. Move its rules to the options, then remove it.
 
 ## API Options
 
-| Option        | Type                          | Description                                                      |
-| ------------- | ----------------------------- | ---------------------------------------------------------------- |
-| `rules`       | `RobotsRule[]`                | Defaults to `[{ userAgent: '*', allow: '/' }]`                   |
-| `ai.training` | `boolean`                     | `false` blocks AI training crawlers, e.g. `GPTBot`               |
-| `ai.search`   | `boolean`                     | `false` blocks AI search crawlers, e.g. `OAI-SearchBot`          |
-| `sitemap`     | `string \| string[] \| false` | URLs or paths. Detected by default, including `@astrojs/sitemap` |
+| Option          | Type                              | Description                                                                   |
+| --------------- | --------------------------------- | ----------------------------------------------------------------------------- |
+| `rules`         | `RobotsRule[]`                    | Defaults to `[{ userAgent: '*', allow: '/' }]`                                |
+| `ai.training`   | `boolean`                         | `false` blocks AI training crawlers, e.g. `GPTBot`                            |
+| `ai.search`     | `boolean`                         | `false` blocks AI search crawlers, e.g. `OAI-SearchBot`                       |
+| `contentSignal` | `{ search?, aiInput?, aiTrain? }` | Booleans, adds a `Content-Signal` line. Omitted signals express no preference |
+| `sitemap`       | `string \| string[] \| false`     | URLs or paths. Detected by default, including `@astrojs/sitemap`              |
 
 `RobotsRule` is `{ userAgent, allow?, disallow?, crawlDelay? }`. `userAgent`, `allow` and `disallow` accept a string or an array.
 
@@ -48,7 +49,8 @@ robots({
     { userAgent: '*', disallow: ['/admin/', '/cart'] },
     { userAgent: 'AhrefsBot', disallow: '/' }
   ],
-  ai: { training: false }
+  ai: { training: false },
+  contentSignal: { search: true, aiTrain: false }
 });
 ```
 

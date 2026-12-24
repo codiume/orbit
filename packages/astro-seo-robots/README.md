@@ -96,6 +96,28 @@ robots({
 
 Agents that open a page because a user asked for it, such as `ChatGPT-User` or `Perplexity-User`, are not covered. Most vendors state that these can ignore `robots.txt`.
 
+### 📜 Content signals
+
+Blocking only covers the crawlers we know about. [Content signals][content-signals] tell every crawler how it can use your content:
+
+```js
+robots({ contentSignal: { search: true, aiTrain: false } });
+```
+
+```plaintext
+User-agent: *
+Content-Signal: search=yes, ai-train=no
+Allow: /
+```
+
+| Signal    | Use of your content                                  |
+| --------- | ---------------------------------------------------- |
+| `search`  | Search results, with links and short excerpts        |
+| `aiInput` | AI answers generated from your pages, e.g. AI search |
+| `aiTrain` | Training or fine-tuning AI models                    |
+
+`true` allows the use, `false` refuses it, and a signal you leave out expresses no preference. This is a [draft standard][content-signals-draft] backed by Cloudflare, and crawlers are free to ignore it. Use it along with the `ai` option, not as a replacement. Google Search Console may report the line as `Syntax not understood`, [Cloudflare has seen no impact on SEO][content-signals-seo].
+
 ## ⚙️ Configuration
 
 All options are optional:
@@ -114,6 +136,7 @@ export default defineConfig({
         { userAgent: ['AhrefsBot', 'SemrushBot'], disallow: '/' }
       ],
       ai: { training: false, search: true },
+      contentSignal: { search: true, aiInput: true, aiTrain: false },
       sitemap: '/my-sitemap.xml'
     })
   ]
@@ -122,12 +145,13 @@ export default defineConfig({
 
 ### 📖 Available Options
 
-| Option        | Type                          | Default                            | Description                                  |
-| ------------- | ----------------------------- | ---------------------------------- | -------------------------------------------- |
-| `rules`       | `RobotsRule[]`                | `[{ userAgent: '*', allow: '/' }]` | Rules for crawlers                           |
-| `ai.training` | `boolean`                     | `true`                             | Set to `false` to block AI training crawlers |
-| `ai.search`   | `boolean`                     | `true`                             | Set to `false` to block AI search crawlers   |
-| `sitemap`     | `string \| string[] \| false` | Detected                           | Sitemap URLs or paths, `false` for none      |
+| Option          | Type                              | Default                            | Description                                  |
+| --------------- | --------------------------------- | ---------------------------------- | -------------------------------------------- |
+| `rules`         | `RobotsRule[]`                    | `[{ userAgent: '*', allow: '/' }]` | Rules for crawlers                           |
+| `ai.training`   | `boolean`                         | `true`                             | Set to `false` to block AI training crawlers |
+| `ai.search`     | `boolean`                         | `true`                             | Set to `false` to block AI search crawlers   |
+| `contentSignal` | `{ search?, aiInput?, aiTrain? }` |                                    | How crawlers can use your content            |
+| `sitemap`       | `string \| string[] \| false`     | Detected                           | Sitemap URLs or paths, `false` for none      |
 
 Each rule accepts:
 
@@ -166,6 +190,9 @@ Please see the [Changelog](CHANGELOG.md) for more information on what has change
 - [ai.robots.txt](https://github.com/ai-robots-txt/ai.robots.txt), a community list of AI crawlers
 
 [npm]: https://npmjs.com/package/astro-seo-robots
+[content-signals]: https://contentsignals.org
+[content-signals-draft]: https://datatracker.ietf.org/doc/draft-romm-aipref-contentsignals/
+[content-signals-seo]: https://developers.cloudflare.com/bots/additional-configurations/managed-robots-txt/
 [astrojs-sitemap]: https://docs.astro.build/en/guides/integrations-guide/sitemap/
 
 <!-- Readme Badges -->

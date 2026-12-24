@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { renderRobotsTxt, renderRules } from './output';
 import type { RobotsOptions } from './types';
 
-export type { RobotsOptions, RobotsRule } from './types';
+export type { ContentSignal, RobotsOptions, RobotsRule } from './types';
 
 const INTEGRATION_NAME = 'astro-seo-robots' as const;
 const SITEMAP_FILES = ['sitemap-index.xml', 'sitemap.xml'];

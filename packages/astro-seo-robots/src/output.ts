@@ -1,5 +1,5 @@
 import { AI_CRAWLERS } from './crawlers';
-import type { RobotsOptions, RobotsRule } from './types';
+import type { ContentSignal, RobotsOptions, RobotsRule } from './types';
 
 const toArray = <T>(value: T | T[] | undefined): T[] =>
   value === undefined ? [] : ([value].flat() as T[]);
@@ -25,12 +25,27 @@ function validate({ userAgent, allow, disallow, crawlDelay }: RobotsRule) {
       );
     }
   }
-  if (crawlDelay !== undefined && !(crawlDelay >= 0)) {
+  if (
+    crawlDelay !== undefined &&
+    !(Number.isFinite(crawlDelay) && crawlDelay >= 0)
+  ) {
     throw new Error(`[astro-seo-robots] Invalid crawl delay "${crawlDelay}"`);
   }
 }
 
-function renderRule(rule: RobotsRule) {
+function renderContentSignal({ search, aiInput, aiTrain }: ContentSignal) {
+  const signals = Object.entries({
+    search,
+    'ai-input': aiInput,
+    'ai-train': aiTrain
+  })
+    .filter(([, value]) => value !== undefined)
+    .map(([name, value]) => `${name}=${value ? 'yes' : 'no'}`);
+
+  return signals.length > 0 ? [`Content-Signal: ${signals.join(', ')}`] : [];
+}
+
+function renderRule(rule: RobotsRule, contentSignal: string[] = []) {
   validate(rule);
   const { userAgent, allow, disallow, crawlDelay } = rule;
   const lines = [
@@ -40,6 +55,7 @@ function renderRule(rule: RobotsRule) {
 
   return [
     ...toArray(userAgent).map((name) => `User-agent: ${name}`),
+    ...contentSignal,
     ...(lines.length > 0 ? lines : ['Allow: /']),
     ...(crawlDelay === undefined ? [] : [`Crawl-delay: ${crawlDelay}`])
   ].join('\n');
@@ -47,7 +63,8 @@ function renderRule(rule: RobotsRule) {
 
 export function renderRules({
   rules = [{ userAgent: '*', allow: '/' }],
-  ai = {}
+  ai = {},
+  contentSignal = {}
 }: RobotsOptions): string[] {
   // Crawlers combine the rules matching their name, so a crawler with its own
   // rule is left out of the AI ones
@@ -65,7 +82,19 @@ export function renderRules({
       : [];
   };
 
-  return [...rules.map(renderRule), ...block('training'), ...block('search')];
+  const signal = renderContentSignal(contentSignal);
+  // Crawlers without their own rule need one to read the signal from
+  const groups =
+    signal.length > 0 && !configured.has('*')
+      ? [...rules, { userAgent: '*', allow: '/' }]
+      : rules;
+
+  return [
+    // Repeated, as crawlers with their own rule ignore the `*` one
+    ...groups.map((rule) => renderRule(rule, signal)),
+    ...block('training'),
+    ...block('search')
+  ];
 }
 
 export function renderRobotsTxt(rules: string[], sitemaps: string[]): string {

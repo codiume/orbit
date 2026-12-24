@@ -9,13 +9,22 @@ export interface RobotsRule {
   crawlDelay?: number;
 }
 
+export interface ContentSignal {
+  /** Build a search index, and show links and short excerpts */
+  search?: boolean;
+  /** Use the content in AI answers, e.g. AI search summaries */
+  aiInput?: boolean;
+  /** Train or fine-tune AI models */
+  aiTrain?: boolean;
+}
+
 export interface RobotsOptions {
   /**
    * Rules for crawlers.
    * @default [{ userAgent: '*', allow: '/' }]
    */
   rules?: RobotsRule[];
-  /** Set to `false` to block AI crawlers from the whole site */
+  /** Block known AI crawlers from the whole site, by kind */
   ai?: {
     /**
      * Crawlers collecting content to train AI models, e.g. `GPTBot`.
@@ -28,6 +37,12 @@ export interface RobotsOptions {
      */
     search?: boolean;
   };
+  /**
+   * How crawlers can use your content, as a `Content-Signal` line. Omitted
+   * signals express no preference.
+   * @see https://contentsignals.org
+   */
+  contentSignal?: ContentSignal;
   /**
    * Sitemap URL(s) or path(s), or `false` to leave them out.
    * @default the sitemap found in the project

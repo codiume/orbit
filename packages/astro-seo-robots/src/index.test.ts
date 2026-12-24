@@ -100,7 +100,8 @@ Crawl-delay: 0
     [{ userAgent: '*', allow: '/a\nDisallow: /' }, 'Invalid path'],
     [{ userAgent: '*', disallow: '/a#b' }, 'Invalid path'],
     [{ userAgent: '*', crawlDelay: -1 }, 'Invalid crawl delay'],
-    [{ userAgent: '*', crawlDelay: NaN }, 'Invalid crawl delay']
+    [{ userAgent: '*', crawlDelay: NaN }, 'Invalid crawl delay'],
+    [{ userAgent: '*', crawlDelay: Infinity }, 'Invalid crawl delay']
   ])('rejects %j', async (rule, message) => {
     await expect(run({ rules: [rule] })).rejects.toThrow(message);
   });
@@ -135,6 +136,58 @@ describe('ai', () => {
 
     expect(output?.match(/gptbot/gi)).toHaveLength(1);
     expect(output).toContain('User-agent: ClaudeBot\n');
+  });
+});
+
+describe('contentSignal', () => {
+  it('only lists the given signals', async () => {
+    expect(
+      await run({
+        contentSignal: { aiTrain: false, search: true, aiInput: undefined }
+      })
+    ).toBe(
+      'User-agent: *\nContent-Signal: search=yes, ai-train=no\nAllow: /\n'
+    );
+    expect(await run({ contentSignal: { aiInput: false } })).toContain(
+      'Content-Signal: ai-input=no\n'
+    );
+    expect(await run({ contentSignal: {} })).toBe('User-agent: *\nAllow: /\n');
+  });
+
+  it('applies to every rule, except blocked AI crawlers', async () => {
+    const output = await run({
+      rules: [
+        { userAgent: '*', disallow: '/admin/' },
+        { userAgent: 'Googlebot', disallow: '/drafts/' }
+      ],
+      ai: { training: false },
+      contentSignal: { aiTrain: false }
+    });
+
+    expect(output).toMatch(`User-agent: *
+Content-Signal: ai-train=no
+Disallow: /admin/
+
+User-agent: Googlebot
+Content-Signal: ai-train=no
+Disallow: /drafts/
+
+# AI training
+`);
+    expect(output?.match(/Content-Signal/g)).toHaveLength(2);
+  });
+
+  it('adds a rule for all crawlers when missing', async () => {
+    const contentSignal = { aiTrain: false };
+    const signal = 'User-agent: *\nContent-Signal: ai-train=no\nAllow: /\n';
+
+    expect(await run({ rules: [], contentSignal })).toBe(signal);
+    expect(
+      await run({
+        rules: [{ userAgent: 'AhrefsBot', disallow: '/' }],
+        contentSignal
+      })
+    ).toContain(`\n\n${signal}`);
   });
 });
 
