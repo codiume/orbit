@@ -27,7 +27,8 @@ export const prerender = false; // only needed in static output mode
 
 export const POST = defineWebhook({
   ...github({ signingSecret: () => getSecret('GITHUB_WEBHOOK_SECRET') }),
-  schema: z.object({ action: z.string() }).passthrough(),
+  // `ref` is only sent with some events, GitHub also sends a `ping` on setup
+  schema: z.object({ ref: z.string().optional() }).passthrough(),
   handle: async ({ payload, request }) => {
     if (request.headers.get('x-github-event') !== 'push') return; // ignore
     // Do the work. Throw to make the sender retry (500).
