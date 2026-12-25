@@ -1,24 +1,40 @@
 import { dim, green, red } from 'kleur/colors';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { readFile, unlink, writeFile } from 'node:fs/promises';
+import { readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 export async function readFileContent(filePath: string): Promise<string> {
   try {
-    const content = await readFile(filePath, 'utf8');
-    return content;
+    return await readFile(filePath, 'utf8');
   } catch (err) {
     error(`Error reading file ${filePath}: ${err}`);
-    return '';
+    throw err;
   }
 }
 
+/**
+ * Write a file atomically: the content goes to a temporary file next to the
+ * target, which is then renamed over it. A failed write never truncates or
+ * corrupts an existing file, and the error is propagated to the caller.
+ */
 export async function writeFileContent(filePath: string, content: string) {
+  const tempPath = `${filePath}.${randomUUID().slice(0, 8)}.tmp`;
   try {
-    await writeFile(filePath, content, 'utf8');
+    await writeFile(tempPath, content, 'utf8');
+    await rename(tempPath, filePath);
   } catch (err) {
+    // Best-effort cleanup, the original error is the one that matters
+    await unlink(tempPath).catch(() => {});
     error(`Error writing file ${filePath}: ${err}`);
+    throw err;
+  }
+}
+
+/** Remove a file if it exists */
+export async function removeFile(filePath: string) {
+  if (existsSync(filePath)) {
+    await unlink(filePath);
   }
 }
 
@@ -27,11 +43,12 @@ export async function writeCssFile(
   css: string,
   oldFilePath: string
 ) {
+  // Throws on failure, so the old file is only removed once the new one is written
   await writeFileContent(newFilePath, css);
 
-  // Remove old file if it exists and is different from new file
-  if (oldFilePath !== newFilePath && existsSync(oldFilePath)) {
-    await unlink(oldFilePath);
+  // Remove old file if it is different from new file
+  if (oldFilePath !== newFilePath) {
+    await removeFile(oldFilePath);
   }
 }
 
