@@ -1,5 +1,11 @@
 # astro-purgecss
 
+## 7.0.4
+
+### Patch Changes
+
+- [#1336](https://github.com/codiume/orbit/pull/1336) [`df318a6`](https://github.com/codiume/orbit/commit/df318a6ab92dddb3be8c589986f4fb098196fe15) Thanks [@mhdcodes](https://github.com/mhdcodes)! - Fail the build on filesystem errors instead of ignoring them, write files atomically, and only delete original CSS files after their replacements are written and HTML references are updated
+
 ## 7.0.3
 
 ### Patch Changes
