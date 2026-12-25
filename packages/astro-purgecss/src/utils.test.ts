@@ -135,7 +135,7 @@ describe('readFileContent', () => {
 describe('writeFileContent', () => {
   const filePath = '/path/to/index.html';
   const tempPath = expect.stringMatching(
-    /^\/path\/to\/index\.html\.[a-f0-9]{8}\.tmp$/
+    /^\/path\/to\/\.astro-purgecss-[a-f0-9]{8}\.tmp$/
   );
 
   beforeEach(() => {
@@ -202,7 +202,7 @@ describe('writeCssFile', () => {
 
     // Verify new file was written
     expect(writeFile).toHaveBeenCalledWith(
-      expect.stringContaining(newFilePath),
+      expect.stringMatching(/^\/path\/to\/_astro\/\.astro-purgecss-/),
       mockCss,
       'utf8'
     );

@@ -67,7 +67,10 @@ afterEach(async () => {
 });
 
 /** Run the integration's build hooks against the temporary dist directory */
-async function run() {
+async function run(
+  pages: Array<{ pathname: string }> = [{ pathname: '' }],
+  format: AstroConfig['build']['format'] = 'directory'
+) {
   const { hooks } = purgecss();
   const call = (name: keyof typeof hooks, params: unknown) =>
     (hooks[name] as (params: unknown) => unknown)(params);
@@ -75,12 +78,12 @@ async function run() {
   await call('astro:config:done', {
     config: {
       output: 'static',
-      build: { format: 'directory', assets: '_astro' }
+      build: { format, assets: '_astro' }
     } as Partial<AstroConfig>
   });
   await call('astro:build:done', {
     dir: pathToFileURL(join(dist, '/')),
-    pages: [{ pathname: '' }],
+    pages,
     logger
   });
 }
@@ -108,7 +111,7 @@ describe('astro:build:done', () => {
   });
 
   it('preserves the original CSS file when writing the replacement fails', async () => {
-    failures.write = /\.css\./;
+    failures.write = /[\\/]_astro[\\/]\.astro-purgecss-/;
 
     await expect(run()).rejects.toThrow('EIO');
 
@@ -141,7 +144,7 @@ describe('astro:build:done', () => {
   });
 
   it('propagates HTML write failures and keeps the original files', async () => {
-    failures.write = /index\.html\./;
+    failures.write = /[\\/]dist[\\/]\.astro-purgecss-/;
 
     await expect(run()).rejects.toThrow('EIO');
 
@@ -149,5 +152,16 @@ describe('astro:build:done', () => {
     expect(await read(CSS_FILE)).toBe(CSS);
     // No temporary files are left behind
     expect(await fsp.readdir(dist)).toEqual(['_astro', 'index.html']);
+  });
+
+  it('updates HTML files whose name is close to the filesystem limit', async () => {
+    // 250 bytes, a temporary name derived from it would exceed 255 bytes
+    const pathname = 'a'.repeat(245);
+    await fsp.writeFile(join(dist, `${pathname}.html`), HTML);
+
+    await run([{ pathname: '' }, { pathname }], 'file');
+
+    const [newCss] = await listAssets();
+    expect(await read(`${pathname}.html`)).toContain(`/_astro/${newCss}`);
   });
 });

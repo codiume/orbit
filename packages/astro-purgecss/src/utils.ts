@@ -2,6 +2,7 @@ import { dim, green, red } from 'kleur/colors';
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { readFile, rename, unlink, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export async function readFileContent(filePath: string): Promise<string> {
@@ -19,7 +20,12 @@ export async function readFileContent(filePath: string): Promise<string> {
  * corrupts an existing file, and the error is propagated to the caller.
  */
 export async function writeFileContent(filePath: string, content: string) {
-  const tempPath = `${filePath}.${randomUUID().slice(0, 8)}.tmp`;
+  // Same directory keeps the rename atomic, a short name independent of the
+  // target avoids exceeding the filesystem limit for long file names
+  const tempPath = join(
+    dirname(filePath),
+    `.astro-purgecss-${randomUUID().slice(0, 8)}.tmp`
+  );
   try {
     await writeFile(tempPath, content, 'utf8');
     await rename(tempPath, filePath);
