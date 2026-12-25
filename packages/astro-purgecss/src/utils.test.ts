@@ -1,14 +1,20 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { unlink, writeFile } from 'node:fs/promises';
+import { readFile, rename, unlink, writeFile } from 'node:fs/promises';
 
-import { generateFileHash, writeCssFile } from './utils';
+import {
+  generateFileHash,
+  readFileContent,
+  writeCssFile,
+  writeFileContent
+} from './utils';
 
 vi.mock('node:fs/promises', () => ({
   readFile: vi.fn(() => Promise.resolve()),
   writeFile: vi.fn(() => Promise.resolve()),
+  rename: vi.fn(() => Promise.resolve()),
   unlink: vi.fn(() => Promise.resolve())
 }));
 
@@ -99,8 +105,88 @@ describe('generateFileHash', () => {
   });
 });
 
-describe('writeCssFile', () => {
+describe('readFileContent', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
   afterEach(() => {
+    vi.restoreAllMocks();
+    vi.clearAllMocks();
+  });
+
+  it('should return the file content', async () => {
+    vi.mocked(readFile).mockResolvedValueOnce('<html></html>');
+
+    await expect(readFileContent('/path/to/index.html')).resolves.toBe(
+      '<html></html>'
+    );
+  });
+
+  it('should propagate read errors instead of returning empty content', async () => {
+    vi.mocked(readFile).mockRejectedValueOnce(new Error('EACCES'));
+
+    await expect(readFileContent('/path/to/index.html')).rejects.toThrow(
+      'EACCES'
+    );
+  });
+});
+
+describe('writeFileContent', () => {
+  const filePath = '/path/to/index.html';
+  const tempPath = expect.stringMatching(
+    /^\/path\/to\/\.astro-purgecss-[a-f0-9]{8}\.tmp$/
+  );
+
+  beforeEach(() => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.clearAllMocks();
+  });
+
+  it('should write to a temporary file and rename it over the target', async () => {
+    await writeFileContent(filePath, 'content');
+
+    expect(writeFile).toHaveBeenCalledWith(tempPath, 'content', 'utf8');
+    expect(rename).toHaveBeenCalledWith(
+      vi.mocked(writeFile).mock.calls[0][0],
+      filePath
+    );
+  });
+
+  it('should propagate write errors without touching the target', async () => {
+    vi.mocked(writeFile).mockRejectedValueOnce(new Error('ENOSPC'));
+
+    await expect(writeFileContent(filePath, 'content')).rejects.toThrow(
+      'ENOSPC'
+    );
+
+    expect(rename).not.toHaveBeenCalled();
+    // Only the temporary file is cleaned up
+    expect(unlink).toHaveBeenCalledWith(tempPath);
+    expect(unlink).not.toHaveBeenCalledWith(filePath);
+  });
+
+  it('should propagate rename errors', async () => {
+    vi.mocked(rename).mockRejectedValueOnce(new Error('EPERM'));
+
+    await expect(writeFileContent(filePath, 'content')).rejects.toThrow(
+      'EPERM'
+    );
+    expect(unlink).toHaveBeenCalledWith(tempPath);
+  });
+});
+
+describe('writeCssFile', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
     vi.clearAllMocks();
   });
 
@@ -115,11 +201,19 @@ describe('writeCssFile', () => {
     await writeCssFile(newFilePath, mockCss, oldFilePath);
 
     // Verify new file was written
-    expect(writeFile).toHaveBeenCalledWith(newFilePath, mockCss, 'utf8');
+    expect(writeFile).toHaveBeenCalledWith(
+      expect.stringMatching(/^\/path\/to\/_astro\/\.astro-purgecss-/),
+      mockCss,
+      'utf8'
+    );
+    expect(rename).toHaveBeenCalledWith(expect.any(String), newFilePath);
 
-    // Verify old file was removed
+    // Verify old file was removed, after the new one was written
     expect(existsSync).toHaveBeenCalledWith(oldFilePath);
     expect(unlink).toHaveBeenCalledWith(oldFilePath);
+    expect(vi.mocked(rename).mock.invocationCallOrder[0]).toBeLessThan(
+      vi.mocked(unlink).mock.invocationCallOrder[0]
+    );
   });
 
   it('should not remove old file if it does not exist', async () => {
@@ -129,7 +223,7 @@ describe('writeCssFile', () => {
     await writeCssFile(newFilePath, mockCss, oldFilePath);
 
     // Verify new file was written
-    expect(writeFile).toHaveBeenCalledWith(newFilePath, mockCss, 'utf8');
+    expect(rename).toHaveBeenCalledWith(expect.any(String), newFilePath);
 
     // Verify old file was checked but not removed
     expect(existsSync).toHaveBeenCalledWith(oldFilePath);
@@ -143,9 +237,20 @@ describe('writeCssFile', () => {
     await writeCssFile(filePath, mockCss, filePath);
 
     // Verify new content was written
-    expect(writeFile).toHaveBeenCalledWith(filePath, mockCss, 'utf8');
+    expect(rename).toHaveBeenCalledWith(expect.any(String), filePath);
 
     // Verify no removal attempt was made
     expect(unlink).not.toHaveBeenCalled();
+  });
+
+  it('should preserve the old file when writing the new one fails', async () => {
+    vi.mocked(existsSync).mockReturnValue(true);
+    vi.mocked(writeFile).mockRejectedValueOnce(new Error('ENOSPC'));
+
+    await expect(
+      writeCssFile(newFilePath, mockCss, oldFilePath)
+    ).rejects.toThrow('ENOSPC');
+
+    expect(unlink).not.toHaveBeenCalledWith(oldFilePath);
   });
 });

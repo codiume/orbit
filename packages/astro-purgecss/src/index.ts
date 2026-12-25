@@ -8,6 +8,7 @@ import {
   cleanPath,
   generateFileHash,
   readFileContent,
+  removeFile,
   success,
   writeCssFile,
   writeFileContent
@@ -165,8 +166,9 @@ function Plugin(options: PurgeCSSOptions = {}): AstroIntegration {
             }
 
             // Generate new filename with content hash
+            // The original file is kept until HTML references are updated
             const hashedFilename = generateFileHash(file, css);
-            await writeCssFile(hashedFilename, css, file);
+            await writeFileContent(hashedFilename, css);
 
             const relativeOldPath = relative(outDir, file);
             const relativeNewPath = relative(outDir, hashedFilename);
@@ -253,6 +255,13 @@ function Plugin(options: PurgeCSSOptions = {}): AstroIntegration {
               await writeFileContent(htmlFile, content);
               success(relative(outDir, htmlFile));
             })
+          );
+
+          // Every replacement is written and referenced, remove the originals
+          await Promise.all(
+            changedFiles.map(({ oldFilename }) =>
+              removeFile(join(outDir, oldFilename))
+            )
           );
         }
 
