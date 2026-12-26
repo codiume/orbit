@@ -130,7 +130,8 @@ it('names the package beside each block it adds', () => {
 it('keeps every line and its spaces when the code is read as plain text', () => {
   const lines = writeFiles(new Set(['seo-meta'])).get('Layout.astro') ?? [];
   const plain = codeHTML(lines.map(({ text }) => ({ text })))
-    .replace(/<[^>]+>/g, '')
+    .split(/<[^>]+>/)
+    .join('')
     .replace(/&lt;/g, '<')
     .replace(/&amp;/g, '&');
   expect(plain + '\n').toBe(toText(lines));
