@@ -18,7 +18,7 @@ export default defineConfig({
     // Finds the sitemap by itself and links it in robots.txt.
     robots()
   ],
-  // The files come from npm packages, so a build never waits on a font service.
+  // The files come from npm packages or this repo, so a build never waits on a font service.
   fonts: [
     {
       name: 'Georama',
@@ -29,10 +29,9 @@ export default defineConfig({
       options: {
         variants: [
           {
-            src: [
-              '@fontsource-variable/georama/files/georama-latin-wdth-normal.woff2'
-            ],
-            weight: '100 900',
+            // Trimmed to what titles use. The README has the steps to make it again.
+            src: ['./src/assets/fonts/georama-titles.woff2'],
+            weight: '800 900',
             stretch: '62.5% 150%',
             style: 'normal'
           }

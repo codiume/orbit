@@ -50,6 +50,15 @@ Its version and AI prompts come from the package itself, so its README needs a "
 2. Start the dev server, open `/og-image` and save a 1200 × 630 screenshot of the page as `public/og-image.png`.
 3. Remove the route again, or the page gets published with the site.
 
+## The title font
+
+`src/assets/fonts/georama-titles.woff2` is Georama with only what the titles use: weights 800 to 900, every width, and plain English letters and punctuation. That is less than half the size of the full file. Other characters show in a system font, and lighter weights come out as 800. If a title needs more, change the values below and make the file again, from this folder and with [uv](https://docs.astral.sh/uv/) installed:
+
+```bash
+uvx --from 'fonttools[woff]' fonttools varLib.instancer node_modules/@fontsource-variable/georama/files/georama-latin-wdth-normal.woff2 wght=800:900 -o /tmp/georama.woff2
+uvx --from 'fonttools[woff]' pyftsubset /tmp/georama.woff2 --flavor=woff2 --unicodes='U+20-7E,U+A0,U+A9,U+2013,U+2014,U+2018,U+2019,U+201C,U+201D,U+2026' --output-file=src/assets/fonts/georama-titles.woff2
+```
+
 ## Rules of the design
 
 - Colour means a file: green for the Astro config, orange for the layout, light blue for a page, pink for an endpoint. Yellow is for actions, never for labels.
