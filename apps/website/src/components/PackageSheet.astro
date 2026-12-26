@@ -1,0 +1,217 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { barcode } from '../lib/barcode';
+import { addedLines, writeFiles } from '../lib/files';
+import { plural } from '../lib/html';
+import {
+  FILES,
+  PACKAGES,
+  installCommands,
+  type PackageId
+} from '../lib/packages';
+import { manifest } from '../lib/source';
+import PackageManager from './PackageManager.astro';
+
+interface Props {
+  entry: CollectionEntry<'packages'>;
+}
+const { entry } = Astro.props;
+const id = entry.id as PackageId;
+const name = `astro-${id}`;
+const { file, server } = PACKAGES[id];
+const { version, license, peerDependencies } = manifest(id);
+
+const { astro, ...peers } = peerDependencies;
+const needs = [
+  `Astro ${astro?.match(/\d+/)}`,
+  ...Object.keys(peers),
+  server ? 'an adapter' : []
+].flat();
+
+const only = new Set([id]);
+const lines = addedLines(writeFiles(only));
+---
+
+<article aria-labelledby="name">
+  <div class="rail" aria-hidden="true"></div>
+  <div class="lift">
+    <div class="sheet paper">
+      <div class="about">
+        <h1 id="name" style={`--letters:${name.length}`}>{name}</h1>
+        <p class="lede">{entry.data.summary}</p>
+        <div class="acts" data-llms-ignore>
+          <button class="btn" id="add" data-id={id} aria-pressed="false"
+            >Add to receipt</button
+          >
+          <a class="view lnk" id="view" href="/#receipt" hidden
+            ><span>View receipt</span><b id="count">0</b></a
+          >
+        </div>
+        <div class="gives">
+          <p>Adds {plural(lines.length, 'line')} to {file}</p>
+          <div class="bars" aria-hidden="true" set:html={barcode(lines)} />
+        </div>
+      </div>
+      <div class="facts">
+        <dl>
+          <div><dt>Version</dt><dd>{version}</dd></div>
+          <div><dt>Needs</dt><dd>{needs.join(', ')}</dd></div>
+          <div><dt>Changes</dt><dd>{FILES[file].path}</dd></div>
+          <div><dt>License</dt><dd>{license}</dd></div>
+          <div>
+            <dt>Source</dt>
+            <dd>
+              <a
+                class="lnk"
+                href={`https://github.com/codiume/orbit/tree/main/packages/${name}`}
+                >GitHub</a
+              >
+            </dd>
+          </div>
+        </dl>
+        <hr class="cut" />
+        <PackageManager />
+        <div class="cmd">
+          <div><code id="cmd">{installCommands(only, 'npm')}</code></div>
+        </div>
+        <button class="btn line" id="c-install">Copy install</button>
+      </div>
+    </div>
+  </div>
+</article>
+
+<style>
+  .sheet {
+    margin-top: -8px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    gap: 2.5rem clamp(2rem, 6vw, 5.5rem);
+    padding: clamp(2.25rem, 4.5vw, 3.75rem) clamp(1.2rem, 4vw, 3.5rem)
+      calc(clamp(1.75rem, 3.4vw, 3rem) + var(--z));
+  }
+  /* The name is as wide as its column allows, whatever its length. */
+  .about {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  h1 {
+    font-family: var(--title);
+    font-size: min(184.8cqi / var(--letters), 5.75rem);
+    font-weight: 820;
+    font-stretch: 100%;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    margin-left: -0.03em;
+  }
+  .lede {
+    font-size: 1.1875rem;
+    line-height: 1.5;
+    color: var(--soft);
+    max-width: 44ch;
+    margin-top: 1.25rem;
+    text-wrap: pretty;
+  }
+  .acts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.4rem;
+    margin-top: 1.75rem;
+  }
+  .acts .view {
+    font-weight: 600;
+    padding-block: 0.3rem;
+  }
+  .view b {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    margin-left: 0.3rem;
+    padding-inline: 0.3rem;
+    border-radius: 99px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.8125rem;
+  }
+  .view.bump b {
+    animation: bump 0.4s ease-out;
+  }
+  @keyframes bump {
+    40% {
+      translate: 0 -5px;
+    }
+  }
+  .acts .btn {
+    min-width: 10.5rem;
+  }
+  .acts .btn[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .paper .acts .btn[aria-pressed='true']:hover {
+    background: color-mix(in srgb, var(--ink) 85%, var(--paper));
+  }
+  .gives {
+    margin-top: auto;
+    padding-top: 2.5rem;
+  }
+  .gives p {
+    margin-bottom: 0.6rem;
+    font: 400 0.8125rem/1.6 var(--mono);
+    font-stretch: 86%;
+    color: var(--soft);
+  }
+  .facts {
+    font: 400 0.8125rem/1.6 var(--mono);
+    font-stretch: 86%;
+  }
+  .facts dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.25rem;
+  }
+  .facts dt {
+    color: var(--soft);
+  }
+  .facts dd {
+    min-width: 0;
+    font-weight: 600;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  .facts .btn {
+    width: 100%;
+    margin-top: 0.75rem;
+  }
+
+  /* Less paper: comes with the green theme. */
+  :global([data-paper='short']) .sheet {
+    padding-block: clamp(1.6rem, 3vw, 2.4rem) calc(1.1rem + var(--z));
+  }
+  :global([data-paper='short']) .sheet .cut {
+    margin-block: 0.55rem;
+  }
+  :global([data-paper='short']) .acts {
+    margin-top: 1.2rem;
+  }
+  :global([data-paper='short']) .gives {
+    --bar: 1rem;
+    padding-top: 1.5rem;
+  }
+  @media (max-width: 900px) {
+    .sheet {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .facts {
+      border-top: 2px dashed var(--rule);
+      padding-top: 1.25rem;
+    }
+    .gives {
+      padding-top: 2rem;
+    }
+  }
+</style>

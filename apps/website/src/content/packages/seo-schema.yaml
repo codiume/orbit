@@ -1,0 +1,68 @@
+group: Search and sharing
+nickname: schema.org
+summary: Describes your pages with Schema.org data so search engines understand them. Types catch mistakes as you write.
+related: [seo-meta, seo-robots, llms-txt]
+usage:
+  - title: Basics
+    code: |
+      ---
+      import { Schema } from 'astro-seo-schema';
+      ---
+
+      <html lang="en">
+        <head>
+          <Schema
+            item={{
+              '@context': 'https://schema.org',
+              '@type': 'Person',
+              name: 'Grace Brewster',
+              alternateName: 'Grace Brewster Murray Hopper',
+              knowsAbout: ['Compilers', 'Computer Science']
+            }}
+          />
+        </head>
+        <body>
+          <h1>Hello from astro</h1>
+        </body>
+      </html>
+  - title: Several items, with types
+    code: |
+      ---
+      import { Schema } from 'astro-seo-schema';
+      import type { Graph } from 'schema-dts';
+
+      const item: Graph = {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'WebSite',
+            name: 'My site',
+            url: 'https://example.com'
+          },
+          {
+            '@type': 'Organization',
+            name: 'My company',
+            url: 'https://example.com'
+          }
+        ]
+      };
+      ---
+
+      <Schema item={item} />
+options:
+  title: Props
+  groups:
+    - title: Your data
+      items:
+        - {
+            name: item,
+            text: Required. The Schema.org object to add to the page,
+            example: "{ '@context': 'https://schema.org', '@type': 'Person', name: 'Grace' }"
+          }
+    - title: Output
+      items:
+        - {
+            name: space,
+            text: 'Indentation of the JSON, for reading it in the page source',
+            example: '2'
+          }

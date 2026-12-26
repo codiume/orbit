@@ -1,0 +1,52 @@
+---
+import { getEntry } from 'astro:content';
+import { IDS, type Picks } from '../lib/packages';
+import PackageRow from './PackageRow.astro';
+
+interface Props {
+  picks: Picks;
+}
+const { picks } = Astro.props;
+
+const rows = await Promise.all(
+  IDS.map(async (id) => {
+    const entry = await getEntry('packages', id);
+    if (!entry) throw new Error(`src/content/packages/${id}.yaml is missing`);
+    return { id, entry };
+  })
+);
+const groups = [...Map.groupBy(rows, ({ entry }) => entry.data.group)];
+---
+
+<section class="pick" id="packages" aria-labelledby="pick-h">
+  <h2 id="pick-h">Or pick your own</h2>
+  <div id="list">
+    {
+      groups.map(([name, members], i) => (
+        <section class="group" aria-labelledby={`g-${i}`}>
+          <h3 class="h3" id={`g-${i}`}>
+            {name}
+          </h3>
+          {members.map(({ id, entry }) => (
+            <PackageRow entry={entry} checked={picks.has(id)} />
+          ))}
+        </section>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .pick {
+    margin-top: clamp(4rem, 7.5vw, 6rem);
+  }
+  .group {
+    margin-top: 3rem;
+  }
+  .group:first-child {
+    margin-top: 0;
+  }
+  .group .h3 {
+    padding-bottom: 0.9rem;
+  }
+</style>

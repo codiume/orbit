@@ -1,0 +1,431 @@
+/* A layer, so component styles win over these whatever order they load in. */
+@layer base {
+  /* Stands in for narrow Georama until it loads, at about the same width, so titles keep their lines. */
+  @font-face {
+    font-family: 'Narrow stand-in';
+    src:
+      local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
+      local('LiberationSans-Bold'), local('Roboto Bold');
+    size-adjust: 61%;
+  }
+
+  /* ---- Tokens ---- */
+  :root {
+    --title: var(--font-georama), system-ui, sans-serif;
+    --narrow: var(--font-georama), 'Narrow stand-in', system-ui, sans-serif;
+    --text: var(--font-inter);
+    --mono: var(--font-martian-mono);
+    --wrap: 1240px;
+    --gut: clamp(1rem, 4vw, 2.5rem);
+    --gap: clamp(4.5rem, 9vw, 7.5rem);
+    --over: min(
+      1rem,
+      var(--gut) / 2
+    ); /* how far a rail reaches past its paper */
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 2.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--ground);
+    color: var(--fg);
+    font: 400 1rem/1.5 var(--text);
+    letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  a {
+    color: inherit;
+  }
+  button,
+  input {
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+  }
+  button {
+    cursor: pointer;
+    border: 0;
+    background: none;
+    padding: 0;
+    text-align: inherit;
+  }
+  ul,
+  ol {
+    list-style: none;
+    padding: 0;
+  }
+  fieldset {
+    border: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  ::selection {
+    background: var(--btn);
+    color: var(--btn-ink);
+  }
+  :focus-visible {
+    outline: 3px solid var(--btn);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  .paper :focus-visible {
+    outline-color: var(--focus);
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .wrap {
+    width: min(var(--wrap), 100% - 2 * var(--gut));
+    margin-inline: auto;
+  }
+  h1,
+  h2,
+  .h3 {
+    font-family: var(--narrow);
+    letter-spacing: -0.01em;
+  }
+  h2 {
+    font-size: clamp(2.25rem, 4.4vw, 3.5rem);
+    font-weight: 840;
+    font-stretch: 62.5%;
+    line-height: 1;
+    margin-bottom: 1.75rem;
+    text-wrap: balance;
+  }
+  .h3 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    font-stretch: 75%;
+    line-height: 1.1;
+  }
+
+  /* ---- Colours: Cobalt, and Bottle green from the button ---- */
+  :root {
+    --ground: #1b36cc;
+    --line: #4a62e0;
+    --muted: #ccd5ff;
+    --fg: #ffffff;
+    --btn: #ffe45c;
+    --btn-ink: #0d1857;
+    --paper: #ffffff;
+    --well: #eef1ff;
+    --ink: #0d1857;
+    --soft: #4c5793;
+    --rule: #c3ccf3;
+    --f-config: #2fcb91;
+    --f-layout: #ff9142;
+    --f-page: #5ccbff;
+    --f-endpoint: #ff6fa8;
+    --shade: #050b38;
+    --k: #1b36cc;
+    --s: #a8480a;
+    --t: #0b7a62;
+    --m: #5d6694;
+    --num: #626b99;
+    --stamp: #e0246a;
+    --focus: #1b36cc;
+    --s1: #fafafd;
+    --s2: #c9ccd8;
+    --s3: #9ea2b3;
+    --s4: #5b5f73;
+  }
+  :root[data-color='green'] {
+    --ground: #0c3a2c;
+    --line: #2f6954;
+    --muted: #b9d4c8;
+    --btn: #ffb3c9;
+    --btn-ink: #0a2c21;
+    --well: #edf5f1;
+    --ink: #0a2c21;
+    --soft: #4b6b5e;
+    --rule: #bfd5cb;
+    --f-config: #47c48a;
+    --f-layout: #f7bc36;
+    --f-page: #7ba2ff;
+    --f-endpoint: #ff7468;
+    --shade: #03150f;
+    --k: #0a7a52;
+    --s: #a9365f;
+    --t: #2a52c4;
+    --m: #566c61;
+    --num: #5a7166;
+    --stamp: #d42e5c;
+    --focus: #2a7a5c;
+    --s1: #f9fcfb;
+    --s2: #c6d2cd;
+    --s3: #9aaca5;
+    --s4: #566a62;
+  }
+
+  /* ---- Paper and rail: every sheet hangs from a rail that reaches just past it ---- */
+  .paper {
+    --z: 8px;
+    padding-bottom: calc(1.4rem + var(--z));
+    color: var(--ink);
+    /* The torn edge is painted, not masked: a mask leaves a line under the teeth when the height ends mid-pixel. */
+    background:
+      linear-gradient(var(--paper), var(--paper)) 0 0 / 100%
+        calc(100% - var(--z) - 2px) no-repeat,
+      conic-gradient(
+          from -45deg at bottom,
+          #0000,
+          var(--paper) 1deg 89deg,
+          #0000 90deg
+        )
+        50% 100% / calc(2 * var(--z)) calc(var(--z) + 4px) repeat-x;
+  }
+  .lift {
+    filter: drop-shadow(
+        0 20px 24px color-mix(in srgb, var(--shade) 38%, transparent)
+      )
+      drop-shadow(0 2px 2px color-mix(in srgb, var(--shade) 28%, transparent));
+  }
+  .rail {
+    position: relative;
+    z-index: 2;
+    height: 16px;
+    margin-inline: calc(-1 * var(--over));
+    border-radius: 3px;
+    background: linear-gradient(
+      var(--s1) 1px,
+      var(--s2) 2px,
+      var(--s3) 7px,
+      var(--s4) 7px 9px,
+      var(--s1) 9px 10px,
+      var(--s2) 10px,
+      var(--s3) 14px,
+      var(--s4) 15px
+    );
+    box-shadow: 0 6px 9px -1px color-mix(in srgb, var(--shade) 55%, transparent);
+  }
+  .cut {
+    border: 0;
+    border-top: 2px dashed var(--rule);
+    margin-block: 0.9rem;
+  }
+
+  /* ---- Small parts ---- */
+  .btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.35rem;
+    border-radius: 999px;
+    background: var(--btn);
+    color: var(--btn-ink);
+    font: 600 0.9375rem/1.2 var(--text);
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background 0.15s,
+      box-shadow 0.15s,
+      scale 0.1s;
+  }
+  .btn:hover {
+    background: color-mix(in srgb, var(--btn) 72%, white);
+  }
+  .btn:active {
+    scale: 0.97;
+  }
+  .paper .btn:not(.line):hover {
+    background: var(--btn);
+    box-shadow: inset 0 0 0 2px var(--ink);
+  }
+  .btn.line {
+    background: transparent;
+    color: inherit;
+    box-shadow: inset 0 0 0 2px currentColor;
+  }
+  .btn.line:hover {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+  .btn.sm {
+    padding: 0.45rem 1rem;
+    font-size: 0.875rem;
+  }
+  .dot::before {
+    content: '';
+    display: inline-block;
+    width: 0.62em;
+    height: 0.62em;
+    background: var(--c);
+    margin-right: 0.6em;
+  }
+  .lnk {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  }
+  .lnk:hover {
+    text-decoration-color: currentColor;
+  }
+  .cmd {
+    background: var(--well);
+    padding: 0.7rem 0.8rem;
+    font: 400 0.78rem/1.65 var(--mono);
+    font-stretch: 85%;
+    font-variant-ligatures: none;
+  }
+  .cmd div {
+    padding-left: 1.3em;
+    text-indent: -1.3em;
+    overflow-wrap: anywhere;
+  }
+  .cmd div::before {
+    content: '$ ';
+    color: var(--soft);
+    user-select: none;
+  }
+  .cmd span {
+    display: inline-block;
+    text-indent: 0;
+  }
+  .cmd code {
+    font: inherit;
+  }
+  .tick {
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 2px var(--muted);
+    display: grid;
+    place-items: center;
+    transition:
+      background 0.15s,
+      box-shadow 0.15s;
+  }
+  .tick::before,
+  .tick::after {
+    content: '';
+    grid-area: 1 / 1;
+    background: var(--fg);
+    border-radius: 2px;
+    transition:
+      rotate 0.2s,
+      width 0.2s,
+      height 0.2s,
+      translate 0.2s;
+  }
+  .tick::before {
+    width: 14px;
+    height: 2.5px;
+  }
+  .tick::after {
+    width: 2.5px;
+    height: 14px;
+  }
+  :checked + .tick {
+    background: var(--btn);
+    box-shadow: none;
+  }
+  :checked + .tick::before,
+  :checked + .tick::after {
+    background: var(--btn-ink);
+  }
+  :checked + .tick::before {
+    width: 8px;
+    rotate: 45deg;
+    translate: -4px 2px;
+  }
+  :checked + .tick::after {
+    height: 15px;
+    rotate: 45deg;
+    translate: 2px -1px;
+  }
+
+  /* ---- Barcode: the added code, one bar for each word, in the colour of its file ---- */
+  .bars {
+    display: grid;
+    gap: 5px;
+  }
+  .bars svg {
+    display: block;
+    height: var(--bar, calc(2.25rem / var(--rows, 1) + 0.5rem));
+    shape-rendering: crispEdges;
+  }
+  .bars path {
+    transition: opacity 0.15s;
+  }
+
+  /* ---- Code on paper ---- */
+  .code {
+    overflow: auto;
+    padding-block: 0.9rem;
+    font: 400 0.8125rem/1.8 var(--mono);
+    font-stretch: 80%;
+    font-variant-ligatures: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule) transparent;
+  }
+  .code :is(pre, code) {
+    display: block;
+    min-width: max-content;
+    font: inherit;
+    white-space: normal;
+  }
+  .ln {
+    display: grid;
+    grid-template-columns: 3.4rem 1fr auto;
+    padding-right: 1.4rem;
+    white-space: pre;
+  }
+  .ln::before {
+    content: attr(data-n);
+    text-align: right;
+    padding-right: 1.2rem;
+    color: var(--num);
+    user-select: none;
+  }
+  .k {
+    color: var(--k);
+  }
+  .s {
+    color: var(--s);
+  }
+  .t {
+    color: var(--t);
+  }
+  .m {
+    color: var(--m);
+  }
+
+  @media (forced-colors: active) {
+    .tick,
+    .bars,
+    .dot::before,
+    .rail {
+      forced-color-adjust: none;
+    }
+    .btn {
+      border: 1px solid;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    ::before,
+    ::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}

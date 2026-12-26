@@ -1,0 +1,339 @@
+---
+import { barcode } from '../lib/barcode';
+import { addedLines, writeFiles } from '../lib/files';
+import { plural } from '../lib/html';
+import { IDS, installCommands, type Picks } from '../lib/packages';
+import { commandsHTML, itemsHTML, serverNoteHTML } from '../lib/receipt';
+import { prompts } from '../lib/source';
+import PackageManager from './PackageManager.astro';
+
+interface Props {
+  picks: Picks;
+}
+const { picks } = Astro.props;
+
+const files = writeFiles(picks);
+const lines = addedLines(files);
+const note = serverNoteHTML(picks);
+// The first prompt of each package sets it up.
+const setup = Object.fromEntries(IDS.map((id) => [id, prompts(id)[0]?.text]));
+---
+
+<aside class="side" id="receipt" aria-labelledby="r-h" data-llms-ignore>
+  <div class="rail" aria-hidden="true"></div>
+  <div class="lift">
+    <div class="feed">
+      <div class="rcpt paper" id="rcpt">
+        <div class="r-head">
+          <h2 id="r-h">Your receipt</h2>
+          <p id="date">&nbsp;</p>
+        </div>
+        <hr class="cut" />
+        <ul
+          id="items"
+          aria-label="Your packages, by the file they change"
+          set:html={itemsHTML(picks, files)}
+        />
+        <div class="r-none" id="r-none" hidden>
+          <p>Nothing picked yet.</p>
+          <button class="btn sm" data-set="Blog">Use the Blog set</button>
+        </div>
+        <div id="bill">
+          <hr class="cut" />
+          <p class="r-sum">
+            <span>Total</span><span id="total"
+              >{plural(lines.length, 'line')}</span
+            >
+          </p>
+          <div
+            class="bars"
+            id="bars"
+            aria-hidden="true"
+            set:html={barcode(lines)}
+          />
+          <hr class="cut" />
+          <PackageManager />
+          <div
+            class="cmd"
+            id="cmd"
+            set:html={commandsHTML(installCommands(picks, 'npm'))}
+          />
+          <p class="r-note" id="note" hidden={!note} set:html={note} />
+          <div class="r-acts">
+            <button class="btn" id="c-install">Copy install</button>
+            <button
+              class="btn line"
+              id="c-prompt"
+              data-prompts={JSON.stringify(setup)}>Copy AI prompt</button
+            >
+          </div>
+          <div class="r-foot">
+            <button class="lnk" id="c-link">Copy link</button>
+            <span id="saved" hidden></span>
+            <button class="lnk" id="clear">Clear</button>
+          </div>
+        </div>
+        <div class="stamp" id="stamp" aria-hidden="true">Copied</div>
+      </div>
+    </div>
+  </div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="ink" x="-5%" y="-10%" width="110%" height="120%">
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency=".9"
+        numOctaves="2"
+        seed="4"
+        result="n"></feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.8" result="d"
+      ></feDisplacementMap>
+      <feColorMatrix
+        in="n"
+        values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -6 4.75"></feColorMatrix>
+      <feComposite in="d" operator="in"></feComposite>
+    </filter>
+  </svg>
+</aside>
+
+{/* Global, because the browser writes most of the receipt. */}
+<style is:global>
+  /* ---- The receipt ---- */
+  .side {
+    position: sticky;
+    top: var(--stick, 28px);
+  }
+  .feed {
+    margin-top: -8px;
+    clip-path: inset(0 -4rem -5rem);
+  } /* paper comes out from under the rail */
+  .rcpt {
+    position: relative;
+    overflow: clip;
+    container-type: inline-size;
+    padding: 2rem 1.5rem calc(1.15rem + var(--z));
+    font: 400 0.8125rem/1.6 var(--mono);
+    font-stretch: 86%;
+  }
+  /* Held above the rail until the script prints it. Without the script it shows by itself. */
+  @media (scripting: enabled) {
+    #rcpt {
+      animation: hold 3s step-end;
+    }
+  }
+  @keyframes hold {
+    from {
+      translate: 0 -100%;
+    }
+  }
+  .r-head {
+    text-align: center;
+    color: var(--soft);
+    font-size: 0.75rem;
+  }
+  .r-head h2 {
+    font: 850 1.9375rem/1.1 var(--title);
+    font-stretch: 112%;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    margin: 0 0 0.25rem;
+  }
+  .r-file {
+    display: flex;
+    align-items: baseline;
+    color: var(--soft);
+    margin-top: 0.7rem;
+  }
+  li:first-child > .r-file {
+    margin-top: 0;
+  }
+  .r-file span {
+    text-decoration: underline;
+    text-decoration-color: var(--rule);
+    text-underline-offset: 0.25em;
+  }
+  .r-file:hover span {
+    color: var(--ink);
+    text-decoration-color: currentColor;
+  }
+  .r-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-right: -0.45rem;
+  }
+  .r-item.in {
+    animation: ink 0.9s ease-out;
+  }
+  @keyframes ink {
+    from,
+    30% {
+      background: color-mix(in srgb, var(--btn) 70%, transparent);
+    }
+  }
+  .r-item b {
+    font-weight: 600;
+  }
+  .r-item i {
+    flex: 1;
+    height: 0.5em;
+    border-bottom: 2px dotted var(--rule);
+  }
+  .rm {
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: var(--soft);
+  }
+  .rm:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .r-none {
+    text-align: center;
+    color: var(--soft);
+    padding-block: 1.25rem 1.5rem;
+  }
+  .r-none .btn {
+    margin-top: 1rem;
+  }
+  .r-sum {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-weight: 700;
+    font-size: 1.0625rem;
+    line-height: 1.3;
+  }
+  .rcpt .bars {
+    margin-top: 0.7rem;
+  }
+  .rcpt .bars:empty {
+    display: none;
+  }
+  .rcpt[data-at] .bars path:not(.at) {
+    opacity: 0.14;
+  }
+  .r-note {
+    margin-top: 0.75rem;
+    color: var(--soft);
+  }
+  .r-acts {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.9rem;
+  }
+  .r-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-top: 1rem;
+    font-size: 0.75rem;
+  }
+  .r-foot .lnk {
+    padding-block: 0.2rem;
+  }
+  .torn {
+    position: absolute;
+    z-index: 1;
+    inset: 8px 0 auto;
+    pointer-events: none;
+  }
+  .stamp {
+    position: absolute;
+    left: 50%;
+    top: 38%;
+    translate: -50% -50%;
+    rotate: -9deg;
+    padding: 0.3rem 1rem 0.35rem;
+    border: 4px solid;
+    border-radius: 6px;
+    color: var(--stamp);
+    font: 900 2.5rem/1 var(--title);
+    font-stretch: 130%;
+    background: #fffffff2;
+    filter: url(#ink);
+    pointer-events: none;
+    opacity: 0;
+    white-space: nowrap;
+  }
+  .stamp.show {
+    animation: stamp 1.7s ease-out;
+  }
+  @keyframes stamp {
+    0% {
+      opacity: 0;
+      scale: 1.7;
+    }
+    9% {
+      opacity: 1;
+      scale: 0.95;
+    }
+    14% {
+      scale: 1;
+    }
+    82% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* Less paper: comes with the green theme. */
+  [data-paper='short'] .rcpt {
+    padding-block: 1.35rem calc(0.6rem + var(--z));
+    line-height: 1.45;
+  }
+  [data-paper='short'] .rcpt .cut {
+    margin-block: 0.5rem;
+  }
+  [data-paper='short'] .r-head p {
+    display: none;
+  }
+  [data-paper='short'] .r-head h2 {
+    font-size: 1.4rem;
+    margin: 0;
+  }
+  [data-paper='short'] .r-file {
+    margin-top: 0.3rem;
+  }
+  [data-paper='short'] .rm {
+    height: 1.5rem;
+  }
+  [data-paper='short'] .rcpt .bars {
+    --bar: 0.7rem;
+    margin-top: 0.4rem;
+  }
+  [data-paper='short'] .rcpt .cmd {
+    padding-block: 0.4rem;
+    line-height: 1.5;
+  }
+  [data-paper='short'] .r-note {
+    margin-top: 0.5rem;
+  }
+  [data-paper='short'] .r-acts {
+    grid-template-columns: 1fr 1fr;
+    margin-top: 0.6rem;
+  }
+  [data-paper='short'] .r-acts .btn {
+    padding: 0.6rem 0.5rem;
+    font-size: 0.875rem;
+  }
+  [data-paper='short'] .r-foot {
+    margin-top: 0.5rem;
+  }
+  @media (max-width: 1040px) {
+    .side {
+      position: static;
+      width: min(25rem, 100%);
+      margin: 5rem auto 0;
+    }
+  }
+  @media (max-width: 480px) {
+    .rcpt {
+      padding-inline: 1.15rem;
+    }
+  }
+</style>

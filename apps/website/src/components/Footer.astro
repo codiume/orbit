@@ -1,0 +1,61 @@
+<footer>
+  <div class="wrap">
+    <span class="word" aria-hidden="true">Orbit</span>
+    <div class="row">
+      <span>
+        Orbit is a community project for Astro, maintained by <a
+          href="https://github.com/codiume">Codiume</a
+        >.
+      </span>
+      <nav aria-label="Project">
+        <a href="https://github.com/codiume/orbit/tree/main/packages"
+          >Packages</a
+        >
+        <a href="https://github.com/codiume/orbit">GitHub</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+<style>
+  footer {
+    margin-top: var(--gap);
+    overflow-x: clip;
+  }
+  footer .wrap {
+    container-type: inline-size;
+  }
+  .word {
+    display: block;
+    font: 900 27.72cqi/1 var(--title);
+    font-stretch: 150%;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    color: var(--btn);
+    margin: 0.1em 0 -0.1em -0.037em;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding-block: 2rem 2.5rem;
+    color: var(--muted);
+  }
+  .row nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+  }
+  .row nav a {
+    text-decoration: none;
+  }
+  .row span a {
+    text-underline-offset: 0.25em;
+  }
+  .row a:hover {
+    color: var(--fg);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+</style>

@@ -1,0 +1,95 @@
+group: Server
+nickname: webhooks
+summary: Receives webhooks from services like GitHub, Stripe, Slack and Shopify, and checks each one is genuine before your code runs.
+related: [useragent, gtm, seo-meta]
+usage:
+  - title: From GitHub
+    code: |
+      import { defineWebhook, github } from 'astro-webhooks';
+      import { getSecret } from 'astro:env/server';
+
+      export const prerender = false;
+
+      export const POST = defineWebhook({
+        ...github({
+          signingSecret: () => getSecret('GITHUB_WEBHOOK_SECRET')
+        }),
+        handle: async ({ payload, request }) => {
+          const event = request.headers.get('x-github-event');
+          if (event !== 'push') return;
+          // The signature is valid. Do the work here.
+        }
+      });
+  - title: From any other service
+    code: |
+      import { defineWebhook, hmac } from 'astro-webhooks';
+      import { getSecret } from 'astro:env/server';
+
+      export const prerender = false;
+
+      export const POST = defineWebhook({
+        signingSecret: () => getSecret('WEBHOOK_SECRET'),
+        signatureHeaderName: 'X-Signature',
+        signatureValidator: hmac({
+          algorithm: 'sha256',
+          encoding: 'base64'
+        }),
+        handle: async ({ payload }) => {
+          // The signature is valid. Do the work here.
+        }
+      });
+options:
+  title: Options
+  groups:
+    - title: Your code
+      items:
+        - {
+            name: handle,
+            text: Required. Runs when the webhook is genuine. Throw to answer with a 500,
+            example: 'async ({ payload }) => {}'
+          }
+        - {
+            name: schema,
+            text: 'Checks and types the payload, with Zod or similar',
+            example: 'z.object({ ref: z.string() })'
+          }
+        - { name: name, text: Shown in log messages, example: "'github'" }
+    - title: The signature
+      items:
+        - {
+            name: signingSecret,
+            text: 'Required. Your secret, a list of them while you change keys, or a function',
+            example: "() => getSecret('WEBHOOK_SECRET')"
+          }
+        - {
+            name: signatureHeaderName,
+            text: Header that holds the signature,
+            example: "'X-Signature'"
+          }
+        - {
+            name: signatureValidator,
+            text: 'How to check it, HMAC-SHA256 in hex by default',
+            example: "hmac({ encoding: 'base64' })"
+          }
+    - title: Ready-made for
+      items:
+        - {
+            name: github(),
+            text: Reads the X-Hub-Signature-256 header,
+            example: '...github({ signingSecret })'
+          }
+        - {
+            name: shopify(),
+            text: Reads the X-Shopify-Hmac-Sha256 header,
+            example: '...shopify({ signingSecret })'
+          }
+        - {
+            name: slack(),
+            text: Reads the X-Slack-Signature header and refuses old requests,
+            example: '...slack({ signingSecret })'
+          }
+        - {
+            name: stripe(),
+            text: Reads the Stripe-Signature header and refuses old requests,
+            example: '...stripe({ signingSecret })'
+          }

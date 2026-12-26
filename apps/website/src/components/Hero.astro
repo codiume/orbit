@@ -1,0 +1,31 @@
+<section class="hero">
+  <h1><span>Pick what your</span>{' '}<span>Astro site needs</span></h1>
+  <p>Open source packages for Astro. One&nbsp;setup&nbsp;to&nbsp;copy.</p>
+</section>
+
+<style>
+  /* Each line gets its own width, so both end exactly at the column edge. */
+  h1 {
+    font-size: min(20.02cqi, 12.5rem);
+    font-weight: 880;
+    line-height: 0.87;
+    letter-spacing: -0.012em;
+    word-spacing: -0.04em;
+    padding-top: 0.1em;
+  }
+  h1 span {
+    display: block;
+    font-stretch: 62.5%;
+    margin-right: -0.1em;
+  }
+  h1 span:first-child {
+    font-stretch: 68.9%;
+    margin-left: -0.026em;
+  }
+  .hero p {
+    font-size: clamp(1.125rem, 1.75vw, 1.375rem);
+    line-height: 1.4;
+    color: var(--muted);
+    margin-top: clamp(1.1rem, 2vw, 1.6rem);
+  }
+</style>

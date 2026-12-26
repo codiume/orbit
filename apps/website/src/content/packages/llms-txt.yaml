@@ -1,0 +1,96 @@
+group: Search and sharing
+nickname: llms.txt
+summary: Creates an llms.txt file and a Markdown copy of your pages when you build, so AI assistants can read your site.
+related: [seo-robots, seo-meta, seo-schema]
+usage:
+  - title: Basics
+    code: |
+      import { defineConfig } from 'astro/config';
+      import llmsTxt from 'astro-llms-txt';
+
+      export default defineConfig({
+        // Used to write full links
+        site: 'https://example.com',
+        integrations: [llmsTxt()]
+      });
+  - title: Sort and skip pages
+    code: |
+      llmsTxt({
+        title: 'Orbit',
+        description: 'Useful components for Astro',
+        exclude: ['/legal/*', '/tags/**'],
+        sections: [
+          { title: 'Documentation', include: '/docs/**' },
+          { title: 'Optional', include: '/blog/**' }
+        ],
+        ignoreSelectors: ['.pagination']
+      });
+options:
+  title: Options, all optional
+  groups:
+    - title: The summary
+      items:
+        - {
+            name: title,
+            text: Main heading. Taken from your home page by default,
+            example: "'Orbit'"
+          }
+        - {
+            name: description,
+            text: Site summary. Uses the meta description by default,
+            example: "'Useful components for Astro'"
+          }
+        - {
+            name: details,
+            text: Extra Markdown before the list of pages,
+            example: "'Prefer the TypeScript examples.'"
+          }
+        - {
+            name: sections,
+            text: 'Groups pages under your own headings',
+            example: "[{ title: 'Docs', include: '/docs/**' }]"
+          }
+    - title: Which pages
+      items:
+        - {
+            name: include,
+            text: Only use the pages that match,
+            example: "'/en/**'"
+          }
+        - {
+            name: exclude,
+            text: Skip the pages that match,
+            example: "'/legal/*'"
+          }
+        - {
+            name: contentSelector,
+            text: 'Element that holds the content of a page, main by default',
+            example: "'main'"
+          }
+        - {
+            name: ignoreSelectors,
+            text: Other elements to leave out,
+            example: "['.pagination']"
+          }
+    - title: Which files
+      items:
+        - {
+            name: llmsTxt,
+            text: 'Creates llms.txt, on by default',
+            example: 'true'
+          }
+        - {
+            name: llmsFullTxt,
+            text: 'Creates llms-full.txt, on by default',
+            example: 'false'
+          }
+        - {
+            name: markdownPages,
+            text: 'Creates a Markdown copy of each page, on by default',
+            example: 'false'
+          }
+        - {
+            name: injectLinks,
+            text: 'Adds links to these files in your pages, on by default',
+            example: 'true'
+          }

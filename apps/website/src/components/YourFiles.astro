@@ -1,0 +1,205 @@
+---
+import { writeFiles } from '../lib/files';
+import { FILES, type Picks } from '../lib/packages';
+import { codeHTML, tabsHTML } from '../lib/receipt';
+
+interface Props {
+  picks: Picks;
+}
+const files = writeFiles(Astro.props.picks);
+const [first] = files;
+if (!first) throw new Error('The first view needs at least one package');
+const [open, lines] = first;
+---
+
+<section
+  class="files wrap"
+  id="files"
+  aria-labelledby="files-h"
+  data-llms-ignore
+>
+  <h2 id="files-h">Your files</h2>
+  <div class="rail" aria-hidden="true"></div>
+  <div class="lift">
+    <div class="f-sheet paper">
+      <div
+        class="f-list"
+        id="tabs"
+        role="tablist"
+        aria-label="Files"
+        set:html={tabsHTML(files, open)}
+      />
+      <div class="f-main" id="f-main">
+        <div class="f-head">
+          <p id="f-path">{FILES[open].path}</p>
+          <button class="btn sm line" id="c-file">Copy file</button>
+        </div>
+        <div
+          class="code"
+          id="code"
+          role="tabpanel"
+          tabindex="0"
+          aria-labelledby="t0"
+          style={`--c:${FILES[open].color}`}
+        >
+          <pre><code id="lines" set:html={codeHTML(lines)} /></pre>
+        </div>
+      </div>
+      <p class="f-none" id="f-none" hidden>
+        Pick a package and its code shows up here.
+      </p>
+    </div>
+  </div>
+</section>
+
+{/* Global, because the browser writes the tabs and the code. */}
+<style is:global>
+  /* ---- Your files: one sheet, file list beside the code ---- */
+  .files {
+    margin-top: var(--gap);
+  }
+  .f-sheet {
+    display: grid;
+    grid-template-columns: 18rem minmax(0, 1fr);
+    margin-top: -8px;
+    padding: 8px 0 var(--z);
+  }
+  .f-list {
+    background: var(--well);
+    padding-block: 0.9rem 1.5rem;
+    display: grid;
+    align-content: start;
+  }
+  .f-list button {
+    padding: 0.85rem 1.25rem 0.85rem 1.5rem;
+    box-shadow: inset 0 0 0 0 var(--c);
+    transition: box-shadow 0.15s;
+  }
+  .f-list button:hover {
+    box-shadow: inset 4px 0 0 var(--c);
+  }
+  .f-list [aria-selected='true'],
+  .f-list [aria-selected='true']:hover {
+    background: var(--paper);
+    box-shadow: inset 6px 0 0 var(--c);
+  }
+  .f-list button:focus-visible {
+    outline-offset: -5px;
+  }
+  .f-list b {
+    display: block;
+    font: 600 0.8438rem/1.5 var(--mono);
+    font-stretch: 85%;
+  }
+  .f-list small {
+    display: block;
+    font-size: 0.8438rem;
+    color: var(--soft);
+  }
+  .f-main {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .f-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.1rem 1.4rem 1rem;
+    border-bottom: 2px dashed var(--rule);
+  }
+  .f-head p {
+    font: 400 0.8125rem/1.5 var(--mono);
+    font-stretch: 85%;
+    overflow-wrap: anywhere;
+  }
+  .f-head .btn {
+    min-width: 6.4rem;
+  }
+  .f-main .code {
+    min-height: 23rem;
+    padding-bottom: 1.5rem;
+  }
+  .code:focus-visible {
+    outline-offset: -4px;
+  }
+  .ln.by {
+    background: color-mix(in srgb, var(--c) 13%, transparent);
+    box-shadow: inset 6px 0 0 var(--c);
+  }
+  .ln.lead {
+    box-shadow:
+      inset 0 1px 0 var(--paper),
+      inset 6px 0 0 var(--c);
+  }
+  .ln em {
+    font: 500 0.75rem/1.8 var(--text);
+    color: var(--soft);
+    padding-left: 2.5rem;
+    line-height: 1.46rem;
+  }
+  .ln.new {
+    animation: added 1.8s ease-out;
+  }
+  @keyframes added {
+    0%,
+    35% {
+      background: color-mix(in srgb, var(--btn) 50%, transparent);
+    }
+  }
+  .f-none {
+    grid-column: 1 / -1;
+    padding: 4rem 1.5rem;
+    text-align: center;
+    color: var(--soft);
+  }
+
+  [data-paper='short'] .f-main .code {
+    min-height: 0;
+    padding-bottom: 0.75rem;
+  }
+  [data-paper='short'] .f-head {
+    padding-block: 0.8rem 0.7rem;
+  }
+  @media (forced-colors: active) {
+    .f-list [aria-selected='true'] {
+      background: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+    .f-list [aria-selected='true'] small {
+      color: inherit;
+    }
+  }
+  @media (max-width: 1040px) {
+    .ln em {
+      display: none;
+    }
+  }
+  @media (max-width: 860px) {
+    .f-sheet {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .f-list {
+      display: flex;
+      overflow-x: auto;
+      padding: 0;
+      scrollbar-width: none;
+    }
+    .f-list button {
+      flex: none;
+      padding: 1rem 1.25rem 0.9rem;
+    }
+    .f-main .code {
+      min-height: 0;
+    }
+    .f-list button:hover {
+      box-shadow: inset 0 4px 0 var(--c);
+    }
+    .f-list [aria-selected='true'],
+    .f-list [aria-selected='true']:hover {
+      box-shadow: inset 0 6px 0 var(--c);
+    }
+  }
+</style>

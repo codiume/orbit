@@ -1,0 +1,56 @@
+<section class="fine wrap" aria-label="Good to know">
+  <div>
+    <h3 class="h3">Built for Astro</h3>
+    <p>Every package supports Astro 7.</p>
+  </div>
+  <div>
+    <h3 class="h3">AI ready</h3>
+    <p>Every package includes an AGENTS.md.</p>
+  </div>
+  <div>
+    <h3 class="h3">MIT licensed</h3>
+    <p>Free for any project.</p>
+  </div>
+  <div>
+    <h3 class="h3">Open source</h3>
+    <p>
+      <a
+        class="lnk"
+        href="https://github.com/codiume/orbit/blob/main/CONTRIBUTING.md"
+        >Contribute</a
+      >{' '}or{' '}<a class="lnk" href="https://github.com/codiume/orbit/issues"
+        >report a problem</a
+      >.
+    </p>
+  </div>
+</section>
+
+<style>
+  /* ---- Good to know ---- */
+  .fine {
+    margin-top: var(--gap);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2rem;
+  }
+  .fine div {
+    border-top: 1px solid var(--line);
+    padding-top: 1.1rem;
+  }
+  .fine p {
+    margin-top: 0.35rem;
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 860px) {
+    .fine {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 480px) {
+    .fine {
+      gap: 1.75rem 1.25rem;
+    }
+  }
+</style>

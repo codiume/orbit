@@ -1,0 +1,57 @@
+group: Interface
+nickname: user avatars
+summary: Draws an avatar from a person’s initials when they have no photo. You choose the size, colours and shape.
+related: [svg-loaders, useragent, webhooks]
+usage:
+  - title: Basics
+    code: |
+      ---
+      import { Avatar } from 'astro-ui-avatars';
+      ---
+
+      <Avatar name="Grace Hopper" />
+  - title: Your own look
+    code: |
+      <Avatar
+        name="Grace Hopper"
+        size={96}
+        background="#0D8ABC"
+        color="#fff"
+        rounded={true}
+      />
+options:
+  title: Props, all optional
+  groups:
+    - title: Initials
+      items:
+        - {
+            name: name,
+            text: The name used to make the initials,
+            example: '"Grace Hopper"'
+          }
+        - { name: length, text: Number of initials to show, example: '2' }
+        - {
+            name: uppercase,
+            text: 'Capital letters, on by default',
+            example: 'true'
+          }
+        - { name: bold, text: 'Bold letters, on by default', example: 'true' }
+        - {
+            name: fontSize,
+            text: 'Size of the letters, between 0.1 and 1',
+            example: '0.5'
+          }
+    - title: Shape and colours
+      items:
+        - { name: size, text: Size in pixels, example: '64' }
+        - {
+            name: rounded,
+            text: 'Round instead of square, off by default',
+            example: 'true'
+          }
+        - {
+            name: background,
+            text: 'Background colour, or random',
+            example: '"#007bff"'
+          }
+        - { name: color, text: Colour of the letters, example: '"#FFFFFF"' }

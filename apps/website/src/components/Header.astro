@@ -1,0 +1,101 @@
+<header class="top wrap">
+  <a class="brand" href="/">Orbit</a>
+  <button class="go" id="go">
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M20 4C10 4 5 8 5 14c0 3 2 5 5 5 6 0 10-5 10-15z"></path>
+      <path d="M4 21c2-5 5-8 10-11"></path>
+    </svg>
+    <span class="to-green">Go green</span>
+    <span class="to-blue">Back to blue</span>
+  </button>
+</header>
+
+<script>
+  import '../scripts/theme';
+</script>
+
+<style>
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-block: clamp(1.1rem, 2.2vw, 1.75rem);
+  }
+  .brand {
+    font: 850 1.75rem/1 var(--title);
+    font-stretch: 125%;
+    text-decoration: none;
+    letter-spacing: -0.01em;
+  }
+  .go {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.15rem;
+    font-size: 0.9375rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 2px var(--fg);
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition:
+      background 0.15s,
+      scale 0.1s;
+  }
+  .go:hover {
+    background: color-mix(in srgb, var(--fg) 14%, transparent);
+  }
+  .go:active {
+    scale: 0.97;
+  }
+  .go svg {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+  .to-blue {
+    display: none;
+  }
+  @media (forced-colors: active) {
+    .go {
+      border: 1px solid;
+    }
+  }
+  :global([data-color='green']) .to-blue {
+    display: inline;
+  }
+  :global([data-color='green']) :is(.go svg, .to-green) {
+    display: none;
+  }
+</style>
+
+<style is:global>
+  /* The other colour is pulled down over the page like a fresh sheet. */
+  ::view-transition-image-pair(root) {
+    isolation: auto;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-new(root) {
+    animation: pull 0.65s cubic-bezier(0.65, 0, 0.2, 1);
+  }
+  @keyframes pull {
+    from {
+      clip-path: inset(0 0 100%);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+</style>

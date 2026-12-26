@@ -1,0 +1,71 @@
+group: Speed and analytics
+nickname: purgecss
+summary: Removes the CSS your site never uses from the final build, so visitors download smaller files.
+related: [gtm, seo-meta, llms-txt]
+usage:
+  - title: Basics
+    code: |
+      import { defineConfig } from 'astro/config';
+      import purgecss from 'astro-purgecss';
+
+      export default defineConfig({
+        // Lets PurgeCSS reach small stylesheets too
+        build: { inlineStylesheets: 'never' },
+        // Keep purgecss() last
+        integrations: [purgecss()]
+      });
+  - title: Keep some classes
+    code: |
+      purgecss({
+        fontFace: true,
+        keyframes: true,
+        // Always kept, even when no page uses them
+        safelist: ['button', /^nav-/],
+        // Files to look for classes in
+        content: [process.cwd() + '/src/**/*.{astro,vue}']
+      });
+options:
+  title: Options, all optional
+  groups:
+    - title: What to remove
+      items:
+        - {
+            name: fontFace,
+            text: Removes unused @font-face rules,
+            example: 'true'
+          }
+        - { name: keyframes, text: Removes unused keyframes, example: 'true' }
+        - {
+            name: variables,
+            text: Removes unused CSS variables,
+            example: 'true'
+          }
+        - {
+            name: blocklist,
+            text: Selectors to always remove,
+            example: "['usedClass', /^nav-/]"
+          }
+    - title: What to keep
+      items:
+        - {
+            name: safelist,
+            text: Selectors to always keep,
+            example: "['button', /^nav-/]"
+          }
+        - {
+            name: content,
+            text: More files to look for classes in,
+            example: "['./src/**/*.astro']"
+          }
+        - {
+            name: extractors,
+            text: 'Your own way to find class names, useful with Tailwind CSS',
+            example: "[{ extractor, extensions: ['astro', 'html'] }]"
+          }
+    - title: How it runs
+      items:
+        - {
+            name: strategy,
+            text: How the purged files are written,
+            example: "'cache-buster'"
+          }
