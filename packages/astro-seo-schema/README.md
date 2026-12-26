@@ -23,7 +23,7 @@ Paste this into your AI coding tool and let it handle the setup:
 ### Set up structured data
 
 ```text
-Install astro-seo-schema and its schema-dts peer dependency in this Astro project, then read `node_modules/astro-seo-schema/AGENTS.md` to learn the API. Ask me what this site is (a business, a person, a blog, a store, ...) and add the `Schema` component from `astro-seo-schema` to the `<head>` of my base layout with a matching `WebSite` and `Organization` or `Person` item. Use the `schema-dts` types so mistakes fail the type check, and don't make up details like addresses or social profiles: ask me for them.
+Install astro-seo-schema and its schema-dts@1 peer dependency in this Astro project, then read `node_modules/astro-seo-schema/AGENTS.md` to learn the API. Ask me what this site is (a business, a person, a blog, a store, ...) and add the `Schema` component from `astro-seo-schema` to the `<head>` of my base layout with a matching `WebSite` and `Organization` or `Person` item. Use the `schema-dts` types so mistakes fail the type check, and don't make up details like addresses or social profiles: ask me for them.
 ```
 
 Then cover the rest of the site. Rich results depend on each page type having its own schema:
@@ -36,24 +36,24 @@ Find the page types in this project (blog posts, products, events, FAQs, ...) an
 
 ## 📦 Installation
 
-First, install the `schema-dts` & `astro-seo-schema` packages using your package manager. (If you aren’t sure which package manager you’re using, run the first command.)
+First, install the `schema-dts` (version 1) & `astro-seo-schema` packages using your package manager. (If you aren’t sure which package manager you’re using, run the first command.)
 
 Using PNPM
 
 ```bash
-pnpm install schema-dts astro-seo-schema
+pnpm install schema-dts@1 astro-seo-schema
 ```
 
 Using NPM
 
 ```bash
-npm install schema-dts astro-seo-schema
+npm install schema-dts@1 astro-seo-schema
 ```
 
 Using Yarn
 
 ```bash
-yarn add schema-dts astro-seo-schema
+yarn add schema-dts@1 astro-seo-schema
 ```
 
 ## 🥑 Usage

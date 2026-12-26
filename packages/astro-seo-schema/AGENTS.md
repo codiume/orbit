@@ -3,13 +3,13 @@
 ## Install
 
 ```bash
-pnpm install schema-dts astro-seo-schema
+pnpm install schema-dts@1 astro-seo-schema
 ```
 
 Or:
 
 ```bash
-npm install schema-dts astro-seo-schema
+npm install schema-dts@1 astro-seo-schema
 ```
 
 ## Usage
