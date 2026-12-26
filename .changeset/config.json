@@ -17,6 +17,7 @@
     "@orbit/example-purgecss",
     "@orbit/example-purgecss-ssr",
     "@orbit/example-useragent",
-    "@orbit/playground"
+    "@orbit/playground",
+    "@orbit/website"
   ]
 }

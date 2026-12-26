@@ -1,0 +1,84 @@
+group: Speed and analytics
+nickname: gtm
+summary: Adds Google Tag Manager to your layout, so you can manage analytics and marketing tags. Supports cookie consent.
+related: [purgecss, seo-meta, seo-schema]
+usage:
+  - title: Basics
+    code: |
+      ---
+      import { GoogleTagManager } from 'astro-gtm';
+      ---
+
+      <html lang="en">
+        <head>
+          <!-- Your head content -->
+        </head>
+        <body>
+          <GoogleTagManager gtmId="GTM-XXXXXXX" />
+          <slot />
+        </body>
+      </html>
+  - title: Ask for consent first
+    code: |
+      ---
+      import { GoogleTagManager } from 'astro-gtm';
+      ---
+
+      <GoogleTagManager
+        gtmId={import.meta.env.PUBLIC_GTM_ID}
+        defaultConsent={{
+          ad_storage: 'denied',
+          ad_user_data: 'denied',
+          ad_personalization: 'denied',
+          analytics_storage: 'denied'
+        }}
+      />
+options:
+  title: Props
+  groups:
+    - title: Setup
+      items:
+        - {
+            name: gtmId,
+            text: Required. Your container ID,
+            example: '"GTM-XXXXXXX"'
+          }
+        - {
+            name: dataLayer,
+            text: Data to pass to Google Tag Manager,
+            example: "{ userId: '123', page: '/' }"
+          }
+        - {
+            name: dataLayerName,
+            text: Your own name for the data layer,
+            example: '"customDataLayer"'
+          }
+        - {
+            name: includeNoScript,
+            text: 'Adds the noscript iframe, on by default',
+            example: 'false'
+          }
+    - title: Consent
+      items:
+        - {
+            name: defaultConsent,
+            text: Starting state for Google Consent Mode v2,
+            example: "{ ad_storage: 'denied' }"
+          }
+    - title: Testing
+      items:
+        - {
+            name: enableInDevMode,
+            text: 'Runs while you develop, off by default',
+            example: 'true'
+          }
+        - {
+            name: auth,
+            text: Auth code for workspace previews,
+            example: '"WFcfQBD6HDw"'
+          }
+        - {
+            name: preview,
+            text: Environment ID for workspace previews,
+            example: '"env-XXX"'
+          }

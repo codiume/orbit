@@ -1,0 +1,114 @@
+---
+// Sheets side by side on one rail, each with something to copy.
+interface Props {
+  sheets: { title: string; copy: string; html: string; code?: boolean }[];
+}
+const { sheets } = Astro.props;
+---
+
+<div class:list={['rail', { one: sheets.length === 1 }]} aria-hidden="true">
+</div>
+<div class="pair lift">
+  {
+    sheets.map(({ title, copy, html, code }, i) => (
+      <>
+        {/* A rail for each sheet, for when they stack. */}
+        {i > 0 && <div class="rail" aria-hidden="true" />}
+        <article class="paper">
+          <div class="head">
+            <h3>{title}</h3>
+            <button class="btn sm line" data-copy={copy}>
+              Copy<span class="sr">{` ${title}`}</span>
+            </button>
+          </div>
+          {code ? (
+            <div
+              class="code"
+              tabindex="0"
+              role="region"
+              aria-label={`${title} code`}
+            >
+              <pre
+                data-language={/^(---|<)/.test(copy) ? 'astro' : 'ts'}
+                set:html={`<code>${html}</code>`}
+              />
+            </div>
+          ) : (
+            <p class="ask" set:html={html} />
+          )}
+        </article>
+      </>
+    ))
+  }
+</div>
+
+<style>
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    align-items: start;
+    margin-top: -8px;
+  }
+  .pair .paper {
+    padding: 8px 0 var(--z);
+  }
+  .pair .rail {
+    display: none;
+  }
+  /* One sheet fills one column, so its rail stops there too. */
+  @media (width > 900px) {
+    .one {
+      margin-right: calc(50% + 0.75rem - var(--over));
+    }
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.15rem 1.4rem 1rem;
+    border-bottom: 2px dashed var(--rule);
+  }
+  .head h3 {
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+  .head .btn {
+    min-width: 5.4rem;
+  }
+  .ask {
+    padding: 1.3rem 1.4rem 1.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+  .ask :global(code) {
+    padding: 0.1em 0.35em;
+    background: var(--well);
+    font: 400 0.875em/1 var(--mono);
+    font-stretch: 80%;
+  }
+
+  :global([data-paper='short']) .code {
+    padding-block: 0.5rem 0.25rem;
+  }
+  :global([data-paper='short']) .head {
+    padding-block: 0.8rem 0.65rem;
+  }
+  :global([data-paper='short']) .ask {
+    padding-block: 0.8rem;
+    line-height: 1.5;
+  }
+  @media (max-width: 900px) {
+    .pair {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+    .pair .rail {
+      display: block;
+      margin: 2rem calc(-1 * var(--over)) -8px;
+    }
+  }
+</style>

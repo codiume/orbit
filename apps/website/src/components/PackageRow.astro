@@ -1,0 +1,141 @@
+---
+// The whole row is the checkbox. Fixed columns, so file names line up down the list.
+import type { CollectionEntry } from 'astro:content';
+import { FILES, PACKAGES, type PackageId } from '../lib/packages';
+
+interface Props {
+  entry: CollectionEntry<'packages'>;
+  checked?: boolean;
+}
+const { entry, checked = false } = Astro.props;
+const id = entry.id as PackageId;
+const { file } = PACKAGES[id];
+---
+
+<div class="row">
+  <label for={`p-${id}`}
+    ><b>astro-{id}</b>{' '}<small>{entry.data.summary}</small></label
+  >{' '}
+  <span class="dot" style={`--c:${FILES[file].color}`} data-llms-ignore
+    >{file}</span
+  >
+  <a class="lnk" href={`/packages/astro-${id}/`}
+    >Details<span class="sr">{` about astro-${id}`}</span></a
+  >
+  <input
+    class="sr"
+    type="checkbox"
+    id={`p-${id}`}
+    value={id}
+    checked={checked}
+    autocomplete="off"
+    data-llms-ignore
+  />
+  <span class="tick" aria-hidden="true"></span>
+</div>
+
+<style>
+  /* ---- Package row: the whole row is the checkbox. Fixed columns, so file names line up down the list ---- */
+  .row {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 8.75rem auto 2.5rem;
+    gap: 0 1.5rem;
+    align-items: center;
+    padding-block: 1.15rem;
+    border-top: 1px solid var(--line);
+  }
+  .row label {
+    cursor: pointer;
+  }
+  .row label::after {
+    content: '';
+    position: absolute;
+    inset: -1px -1rem 0;
+    transition: background 0.15s;
+  }
+  .row:hover label::after {
+    background: color-mix(in srgb, var(--fg) 7%, transparent);
+  }
+  .row:hover .tick {
+    box-shadow: inset 0 0 0 2px var(--fg);
+  }
+  .row:hover :checked + .tick {
+    box-shadow: none;
+  }
+  .row b {
+    display: block;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.014em;
+  }
+  .row small {
+    display: block;
+    max-width: 34rem;
+    margin-top: 0.25rem;
+    font-size: 0.9375rem;
+    color: var(--muted);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .row .dot {
+    font: 400 0.75rem/1.4 var(--mono);
+    font-stretch: 85%;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .row .lnk {
+    position: relative;
+    z-index: 1;
+    padding-block: 0.4rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .row .lnk:hover {
+    color: var(--fg);
+  }
+  .row:has(:focus-visible) .tick {
+    outline: 3px solid var(--btn);
+    outline-offset: 3px;
+  }
+  .row:has(.lnk:focus-visible) .tick {
+    outline: 0;
+  }
+
+  @container (max-width: 640px) {
+    .row {
+      grid-template-columns: minmax(0, 1fr) 2.5rem;
+      column-gap: 1.25rem;
+    }
+    .row label {
+      grid-column: 1;
+    }
+    .row .dot {
+      grid-area: 2 / 1;
+      margin-top: 0.65rem;
+    }
+    .row .lnk {
+      grid-area: 2 / 1 / auto / -1;
+      justify-self: end;
+      margin-top: 0.65rem;
+      padding-block: 0.2rem;
+    }
+    .row .tick {
+      grid-area: 1 / 2;
+      align-self: start;
+      margin-top: 0.15rem;
+    }
+  }
+  @container (min-width: 900px) {
+    .row label {
+      display: grid;
+      grid-template-columns: 14rem minmax(0, 1fr);
+      gap: 1.5rem;
+      align-items: baseline;
+    }
+    .row small {
+      margin: 0;
+    }
+  }
+</style>

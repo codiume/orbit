@@ -1,0 +1,85 @@
+group: Search and sharing
+nickname: robots.txt
+summary: Creates your robots.txt when you build. One option asks AI crawlers not to train on your content.
+related: [llms-txt, seo-meta, seo-schema]
+usage:
+  - title: Keep AI training out
+    code: |
+      import { defineConfig } from 'astro/config';
+      import robots from 'astro-seo-robots';
+
+      export default defineConfig({
+        site: 'https://example.com',
+        integrations: [
+          // AI search can still find you
+          robots({ ai: { training: false } })
+        ]
+      });
+  - title: Your own rules
+    code: |
+      robots({
+        rules: [
+          {
+            userAgent: '*',
+            allow: '/admin/help/',
+            disallow: ['/admin/', '/cart']
+          },
+          {
+            userAgent: ['AhrefsBot', 'SemrushBot'],
+            disallow: '/'
+          }
+        ],
+        sitemap: '/my-sitemap.xml'
+      });
+options:
+  title: Options, all optional
+  groups:
+    - title: For the whole site
+      items:
+        - {
+            name: rules,
+            text: 'Rules for crawlers. By default, everything can be crawled',
+            example: "[{ userAgent: '*', allow: '/' }]"
+          }
+        - {
+            name: ai.training,
+            text: Set to false to block AI training crawlers,
+            example: 'false'
+          }
+        - {
+            name: ai.search,
+            text: Set to false to block AI search crawlers,
+            example: 'false'
+          }
+        - {
+            name: contentSignal,
+            text: How crawlers can use your content,
+            example: '{ search: true, aiTrain: false }'
+          }
+        - {
+            name: sitemap,
+            text: 'Sitemap URLs or paths. Found for you by default, false for none',
+            example: "'/my-sitemap.xml'"
+          }
+    - title: In each rule
+      items:
+        - {
+            name: userAgent,
+            text: 'Crawler names, or * for all the crawlers without their own rule',
+            example: "'*'"
+          }
+        - {
+            name: allow,
+            text: Paths that can be crawled,
+            example: "'/admin/help/'"
+          }
+        - {
+            name: disallow,
+            text: Paths that can't be crawled,
+            example: "['/admin/', '/cart']"
+          }
+        - {
+            name: crawlDelay,
+            text: 'Seconds between requests. Many crawlers ignore it, Google included',
+            example: '10'
+          }

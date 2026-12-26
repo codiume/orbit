@@ -1,0 +1,44 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Page not found: Orbit"
+  description="This page does not exist."
+  hidden
+>
+  <div class="wrap">
+    <div class="note">
+      <div class="rail" aria-hidden="true"></div>
+      <div class="lift">
+        <div class="paper">
+          <h1>Nothing here</h1>
+          <p>This page doesn’t exist, or it has moved.</p>
+          <a class="btn" href="/#packages">See the packages</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .note {
+    width: min(25rem, 100%);
+    margin-inline: auto;
+  }
+  .paper {
+    margin-top: -8px;
+    padding: 3.5rem 1.5rem calc(2.5rem + var(--z));
+    text-align: center;
+  }
+  h1 {
+    font-size: 3.25rem;
+    font-weight: 840;
+    font-stretch: 62.5%;
+    line-height: 1;
+  }
+  p {
+    margin-block: 0.75rem 1.75rem;
+    color: var(--soft);
+  }
+</style>

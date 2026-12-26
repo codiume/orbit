@@ -1,0 +1,74 @@
+---
+// The picture that goes with links on social media. Only the dev server has
+// this page, at /og-image. The README says how to turn it into the image.
+import { Font } from 'astro:assets';
+import Hero from './components/Hero.astro';
+import Receipt from './components/Receipt.astro';
+import { SETS } from './lib/packages';
+import './styles/base.css';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Open Graph image</title>
+    <Font cssVariable="--font-georama" preload />
+    <Font cssVariable="--font-inter" preload />
+    <Font cssVariable="--font-martian-mono" preload />
+  </head>
+  <body>
+    <div class="card">
+      <span class="name">Orbit</span>
+      <div class="words"><Hero /></div>
+      <div class="paper-side"><Receipt picks={new Set(SETS.Blog)} /></div>
+    </div>
+  </body>
+</html>
+
+<style is:global>
+  .card {
+    position: relative;
+    overflow: hidden;
+    width: 1200px;
+    height: 630px;
+  }
+  .name {
+    position: absolute;
+    top: 48px;
+    left: 56px;
+    font: 900 64px/1 var(--title);
+    font-stretch: 150%;
+    letter-spacing: -0.01em;
+    color: var(--btn);
+  }
+  .words {
+    position: absolute;
+    left: 56px;
+    bottom: 58px;
+    width: 616px;
+    container-type: inline-size;
+  }
+  .words p {
+    margin-top: 30px;
+    font-size: 29px;
+  }
+  .paper-side {
+    position: absolute;
+    top: 44px;
+    right: calc(56px / 1.32); /* zoom scales it back up */
+    width: 19rem;
+    zoom: 1.32;
+  }
+  /* Only what reads at a small size: no buttons, no date, no install commands. */
+  .paper-side :is(#date, .rm, .with, .cmd, .r-acts, .r-foot, .bars + .cut),
+  astro-dev-toolbar {
+    display: none;
+  }
+  .paper-side #rcpt {
+    animation: none;
+  }
+  .paper-side .r-item {
+    margin-right: 0;
+  }
+</style>

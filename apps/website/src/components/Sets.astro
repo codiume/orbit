@@ -1,0 +1,178 @@
+---
+import { getEntry } from 'astro:content';
+import { SETS, SET_NAMES, isSet, type Picks } from '../lib/packages';
+
+interface Props {
+  picks: Picks;
+}
+const { picks } = Astro.props;
+
+const sets = await Promise.all(
+  SET_NAMES.map(async (name) => {
+    const entries = await Promise.all(
+      SETS[name].map((id) => getEntry('packages', id))
+    );
+    const nicknames = entries.map((entry) => entry?.data.nickname);
+    return { name, nicknames: name === 'Everything' ? [] : nicknames };
+  })
+);
+---
+
+<section class="sets" aria-labelledby="sets-h" data-llms-ignore>
+  <h2 id="sets-h">Start with a set</h2>
+  <div class="rail" aria-hidden="true"></div>
+  <div class="cards lift" id="sets">
+    {
+      sets.map(({ name, nicknames }, i) => (
+        <>
+          <button
+            class="set"
+            data-set={name}
+            aria-pressed={isSet(picks, name) ? 'true' : 'false'}
+          >
+            <span class="paper">
+              <b>{name}</b>
+              <span class="tick" aria-hidden="true" />
+              <small>
+                {nicknames.length
+                  ? nicknames.map((nickname) => (
+                      <>
+                        <span>{nickname}</span>{' '}
+                      </>
+                    ))
+                  : 'All the packages below'}
+              </small>
+            </span>
+          </button>
+          {/* The second rail, for when only two sets fit beside each other. */}
+          {i === 1 && <div class="rail" aria-hidden="true" />}
+        </>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .sets {
+    margin-top: clamp(2.5rem, 4.6vw, 4rem);
+  }
+  .sets h2 {
+    font-size: clamp(1.75rem, 2.8vw, 2.25rem);
+    margin-bottom: 1.1rem;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0 clamp(0.75rem, 1.4vw, 1.1rem);
+  }
+  .cards .rail {
+    display: none;
+  }
+  /* A picked set is pulled down the rail. The clip keeps the spare paper above the rail out of sight. */
+  .set {
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin-top: -8px;
+    padding-bottom: 12px;
+    clip-path: inset(0 -2rem -3rem);
+  }
+  .set .paper {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.7rem 0.5rem;
+    align-content: start;
+    height: calc(100% + 14px);
+    margin-top: -14px;
+    padding: calc(14px + 1.6rem) 1.05rem calc(1.1rem + var(--z));
+    transition: translate 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .set:hover .paper {
+    translate: 0 4px;
+  }
+  .set:active .paper {
+    translate: 0 12px;
+  }
+  .set[aria-pressed='true'] .paper {
+    translate: 0 10px;
+  }
+  .set:focus-visible {
+    outline: 0;
+  }
+  .set:focus-visible .paper {
+    outline: 3px solid var(--btn);
+    outline-offset: 3px;
+  }
+  .set b {
+    font: 880 min((100cqi - 2.3rem) / 3.8, 2.5rem)/1 var(--narrow);
+    font-stretch: 66%;
+  } /* the longest name just fits beside its tick */
+  .set .tick {
+    width: 1.75rem;
+    height: 1.75rem;
+    box-shadow: inset 0 0 0 2px var(--rule);
+  }
+  .set .tick::before,
+  .set .tick::after {
+    background: transparent;
+  }
+  .set:hover .tick {
+    box-shadow: inset 0 0 0 2px var(--soft);
+  }
+  .set[aria-pressed='true'] .tick {
+    background: var(--btn);
+    box-shadow: none;
+  }
+  .set[aria-pressed='true'] .tick::before,
+  .set[aria-pressed='true'] .tick::after {
+    background: var(--btn-ink);
+  }
+  .set[aria-pressed='true'] .tick::before {
+    width: 7px;
+    rotate: 45deg;
+    translate: -3px 2px;
+  }
+  .set[aria-pressed='true'] .tick::after {
+    height: 12px;
+    rotate: 45deg;
+    translate: 2px -1px;
+  }
+  .set small {
+    grid-column: 1 / -1;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--soft);
+  }
+  .set small span {
+    display: block;
+  }
+
+  :global([data-paper='short']) .set .paper {
+    gap: 0.35rem 0.5rem;
+    padding-block: calc(14px + 1.2rem) calc(0.9rem + var(--z));
+  }
+  :global([data-paper='short']) .set .tick {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+  :global([data-paper='short']) .set small {
+    line-height: 1.45;
+  }
+  :global([data-paper='short']) .set small span {
+    display: inline;
+  }
+  :global([data-paper='short']) .set small span:not(:last-child)::after {
+    content: ', ';
+  }
+  @container work (max-width: 660px) {
+    .cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .cards .rail {
+      display: block;
+      grid-column: 1 / -1;
+      margin-top: 1.75rem;
+    }
+  }
+</style>

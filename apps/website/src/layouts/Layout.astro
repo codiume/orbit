@@ -1,0 +1,66 @@
+---
+import { Font } from 'astro:assets';
+import { Seo } from 'astro-seo-meta';
+import { Schema } from 'astro-seo-schema';
+import type { Thing, WithContext } from 'schema-dts';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import '../styles/base.css';
+
+interface Props {
+  title: string;
+  description: string;
+  schema?: WithContext<Thing>;
+  /** Keeps the page out of search results. */
+  hidden?: boolean;
+}
+const { title, description, schema, hidden } = Astro.props;
+
+// Social networks need the full address of the image.
+const share = {
+  image: new URL('/og-image.png', Astro.site).href,
+  imageAlt:
+    'Pick what your Astro site needs. A receipt lists four Orbit packages and the lines of code they add.'
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Seo
+      title={title}
+      description={description}
+      icon="/favicon.svg"
+      themeColor="#1B36CC"
+      canonical={hidden ? undefined : Astro.url.pathname}
+      robots={hidden ? 'noindex' : undefined}
+      facebook={{ ...share, type: 'website' }}
+      twitter={{ ...share, card: 'summary_large_image' }}
+    />
+    {schema && <Schema item={schema} />}
+    <script is:inline>
+      // Set the saved colour before the page paints.
+      try {
+        if (localStorage.getItem('orbit-color') === 'green') {
+          Object.assign(document.documentElement.dataset, {
+            color: 'green',
+            paper: 'short'
+          });
+        }
+      } catch {
+        // Storage is off in some private windows.
+      }
+    </script>
+    <Font cssVariable="--font-georama" preload />
+    <Font cssVariable="--font-inter" preload />
+    <Font cssVariable="--font-martian-mono" />
+  </head>
+  <body>
+    <Header />
+    <main><slot /></main>
+    <Footer />
+    <p class="sr" aria-live="polite" id="live"></p>
+  </body>
+</html>

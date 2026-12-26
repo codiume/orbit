@@ -1,0 +1,79 @@
+---
+import type { PackageManager } from '../lib/packages';
+
+const managers: PackageManager[] = ['npm', 'pnpm', 'yarn'];
+// autocomplete is off here and on the package rows, so a reload or Back can't
+// tick something the script doesn't know about.
+---
+
+<div class="with" data-llms-ignore>
+  <span>Install with</span>
+  <fieldset class="pm" id="pm">
+    <legend class="sr">Package manager</legend>
+    {
+      managers.map((name, i) => (
+        <label>
+          <input
+            class="sr"
+            type="radio"
+            name="pm"
+            value={name}
+            checked={!i}
+            autocomplete="off"
+          />
+          <span>{name}</span>
+        </label>
+      ))
+    }
+  </fieldset>
+</div>
+
+<style>
+  .with {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.55rem;
+    font-weight: 600;
+  }
+  .pm {
+    display: flex;
+  }
+  .pm label {
+    cursor: pointer;
+  }
+  .pm span {
+    display: block;
+    padding: 0.2rem 0.55rem;
+    border-radius: 99px;
+    color: var(--soft);
+    font-weight: 500;
+    transition: background 0.15s;
+  }
+  .pm span:hover {
+    color: var(--ink);
+    background: var(--well);
+  }
+  .pm :checked + span {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .pm :focus-visible + span {
+    outline: 3px solid var(--focus);
+    outline-offset: 1px;
+  }
+
+  .pm {
+    margin-right: -0.15rem;
+  }
+  @media (forced-colors: active) {
+    .pm :checked + span {
+      background: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+  }
+  :global([data-paper='short'] .rcpt) .with {
+    margin-bottom: 0.35rem;
+  }
+</style>

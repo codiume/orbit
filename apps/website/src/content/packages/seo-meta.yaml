@@ -1,0 +1,118 @@
+group: Search and sharing
+nickname: meta tags
+summary: Adds the title, description and share image to each page, so links look right in search results and on social media.
+related: [seo-schema, seo-robots, llms-txt]
+usage:
+  - title: Basics
+    code: |
+      ---
+      import { Seo } from 'astro-seo-meta';
+      ---
+
+      <html lang="en">
+        <head>
+          <Seo
+            title="My astro website"
+            description="My fast astro website"
+            icon="/favicon.ico"
+          />
+        </head>
+        <body>
+          <h1>Hello from astro</h1>
+        </body>
+      </html>
+  - title: Share images and translations
+    code: |
+      <Seo
+        title="About"
+        canonical={Astro.url.pathname}
+        languageAlternates={[
+          { hreflang: 'en', href: '/about/' },
+          { hreflang: 'fr', href: '/fr/about/' },
+          { hreflang: 'x-default', href: '/about/' }
+        ]}
+        facebook={{
+          image: 'https://example.com/share.png',
+          type: 'website'
+        }}
+        twitter={{
+          image: 'https://example.com/share.png',
+          card: 'summary_large_image'
+        }}
+      />
+options:
+  title: Props, all optional
+  groups:
+    - title: Page basics
+      items:
+        - { name: title, text: Page title, example: '"My Astro website"' }
+        - {
+            name: description,
+            text: Description of the page,
+            example: '"My blazing fast Astro website"'
+          }
+        - {
+            name: keywords,
+            text: Array of keywords,
+            example: '["website", "blog", "astro"]'
+          }
+        - { name: icon, text: Tab icon URL, example: '"/favicon.ico"' }
+        - { name: themeColor, text: Browser theme colour, example: '"#000000"' }
+        - {
+            name: colorScheme,
+            text: Preferred colour scheme,
+            example: '"light"'
+          }
+        - {
+            name: robots,
+            text: 'Robots directives, like index or noindex',
+            example: '"index, follow"'
+          }
+    - title: Canonical and translations
+      items:
+        - {
+            name: canonical,
+            text: 'Canonical URL of the page, also used for og:url',
+            example: '"/about/"'
+          }
+        - {
+            name: languageAlternates,
+            text: Translations of the page,
+            example: '[{ hreflang: "fr", href: "/fr/" }]'
+          }
+    - title: Facebook and Open Graph
+      items:
+        - {
+            name: facebook.image,
+            text: Share image,
+            example: '"/facebook.png"'
+          }
+        - {
+            name: facebook.imageAlt,
+            text: Description of the share image,
+            example: '"Orbit logo"'
+          }
+        - {
+            name: facebook.url,
+            text: 'Page URL, defaults to canonical',
+            example: '"https://astro.build"'
+          }
+        - { name: facebook.type, text: Type of resource, example: '"website"' }
+    - title: Twitter
+      items:
+        - { name: twitter.image, text: Share image, example: '"/twitter.png"' }
+        - {
+            name: twitter.imageAlt,
+            text: Description of the share image,
+            example: '"Orbit logo"'
+          }
+        - {
+            name: twitter.site,
+            text: Handle of the publishing site,
+            example: '"@astrodotbuild"'
+          }
+        - {
+            name: twitter.card,
+            text: Format of the share card,
+            example: '"summary"'
+          }

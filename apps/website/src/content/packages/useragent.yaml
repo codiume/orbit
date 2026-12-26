@@ -1,0 +1,64 @@
+group: Server
+nickname: user agent
+summary: Tells you which browser, device and system a visitor uses, and spots bots and AI crawlers.
+related: [webhooks, ui-avatars, svg-loaders]
+usage:
+  - title: On the server
+    code: |
+      ---
+      import { useUserAgent } from 'astro-useragent';
+
+      // Render on request, so the header is available
+      export const prerender = false;
+      const ua = Astro.request.headers.get('user-agent') ?? '';
+      const { source, isMobile } = useUserAgent(ua);
+      ---
+
+      <p>Source: {source}</p>
+      {isMobile ? <p>On mobile</p> : <p>On desktop</p>}
+  - title: In the browser
+    code: |
+      <p id="device"></p>
+
+      <script>
+        import { useUserAgent } from 'astro-useragent';
+
+        const { browser, isMobile } = useUserAgent(navigator.userAgent);
+        const text = isMobile ? 'On mobile' : `On ${browser} desktop`;
+        document.querySelector('#device')!.textContent = text;
+      </script>
+options:
+  title: What you get back
+  groups:
+    - title: Browser and system
+      items:
+        - { name: browser, text: Name of the browser, example: "'Chrome'" }
+        - { name: browserVersion, text: Version of the browser, example: '140' }
+        - { name: engine, text: Engine of the browser, example: "'Blink'" }
+        - { name: os, text: Operating system, example: "'Android'" }
+        - {
+            name: osVersion,
+            text: Version of the operating system,
+            example: '16'
+          }
+    - title: Device
+      items:
+        - { name: isMobile, text: A phone, example: 'true' }
+        - { name: isTablet, text: A tablet, example: 'false' }
+        - { name: isDesktop, text: A desktop or laptop, example: 'false' }
+        - {
+            name: deviceVendor,
+            text: Maker of the device,
+            example: "'Samsung'"
+          }
+    - title: Bots
+      items:
+        - { name: isBot, text: Any crawler or bot, example: 'true' }
+        - { name: isAIBot, text: An AI crawler, example: 'true' }
+    - title: The original
+      items:
+        - {
+            name: source,
+            text: The user agent text that was read,
+            example: "'Mozilla/5.0 (Linux; Android 16)'"
+          }

@@ -1,0 +1,27 @@
+group: Interface
+nickname: svg animations
+summary: Animated loading icons in pure SVG, such as spinners, bars and dots. They need no JavaScript.
+related: [ui-avatars, useragent, webhooks]
+usage:
+  - title: Basics
+    code: |
+      ---
+      import { TailSpin } from 'astro-svg-loaders';
+      ---
+
+      <!-- Loaders are white, so give them a dark background -->
+      <div role="status" style="background: #222">
+        <TailSpin />
+      </div>
+  - title: While a server island loads
+    code: |
+      ---
+      import { ThreeDots } from 'astro-svg-loaders';
+      import Profile from '../components/Profile.astro';
+      ---
+
+      <Profile server:defer>
+        <div slot="fallback" role="status" style="background: #222">
+          <ThreeDots />
+        </div>
+      </Profile>

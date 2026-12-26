@@ -1,0 +1,56 @@
+---
+// The loaders are white, so they can move right on the page.
+import * as loaders from 'astro-svg-loaders';
+---
+
+<ul class="loaders">
+  {
+    Object.entries(loaders).map(([name, Loader]) => (
+      <li>
+        <div aria-hidden="true">
+          <Loader />
+        </div>
+        <code>{name}</code>
+      </li>
+    ))
+  }
+</ul>
+
+<script>
+  // CSS can't pause animated SVGs, so do it here for people who want less motion.
+  import { reducedMotion } from '../scripts/dom';
+  if (reducedMotion()) {
+    for (const svg of document.querySelectorAll<SVGSVGElement>(
+      '.loaders svg'
+    )) {
+      svg.pauseAnimations();
+    }
+  }
+</script>
+
+<style>
+  .loaders {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: 0 clamp(1rem, 3vw, 2rem);
+  }
+  .loaders li {
+    display: grid;
+    grid-template-rows: 7.5rem auto;
+    padding-bottom: 1.1rem;
+    border-top: 1px solid var(--line);
+  }
+  .loaders div {
+    display: grid;
+    place-items: center start;
+  }
+  .loaders div :global(svg) {
+    width: auto;
+    max-height: 3.5rem;
+    max-width: 100%;
+  }
+  .loaders code {
+    font: 500 0.8125rem/1.6 var(--mono);
+    font-stretch: 85%;
+  }
+</style>

@@ -1,0 +1,125 @@
+---
+import { getCollection, getEntries, type CollectionEntry } from 'astro:content';
+import CodeSheets from '../../components/CodeSheets.astro';
+import Loaders from '../../components/Loaders.astro';
+import Options from '../../components/Options.astro';
+import PackageRow from '../../components/PackageRow.astro';
+import PackageSheet from '../../components/PackageSheet.astro';
+import Layout from '../../layouts/Layout.astro';
+import { escape } from '../../lib/html';
+import type { PackageId } from '../../lib/packages';
+import { codeHTML } from '../../lib/receipt';
+import { manifest, prompts } from '../../lib/source';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('packages');
+  return entries.map((entry) => ({
+    params: { name: `astro-${entry.id}` },
+    props: { entry }
+  }));
+}
+interface Props {
+  entry: CollectionEntry<'packages'>;
+}
+
+const { entry } = Astro.props;
+const { summary, usage, options } = entry.data;
+const id = entry.id as PackageId;
+const name = `astro-${id}`;
+const { version, license } = manifest(id);
+const related = await getEntries(entry.data.related);
+
+const examples = usage.map(({ title, code }) => ({
+  title,
+  copy: code,
+  html: codeHTML(
+    code
+      .trimEnd()
+      .split('\n')
+      .map((text) => ({ text }))
+  ),
+  code: true
+}));
+const asks = prompts(id).map(({ title, text }) => ({
+  title,
+  copy: text,
+  html: escape(text).replace(/`([^`]+)`/g, '<code>$1</code>')
+}));
+---
+
+<Layout
+  title={`${name}: Orbit`}
+  description={summary}
+  schema={{
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareSourceCode',
+    name,
+    description: summary,
+    version,
+    license: `https://spdx.org/licenses/${license}`,
+    programmingLanguage: 'TypeScript',
+    codeRepository: `https://github.com/codiume/orbit/tree/main/packages/${name}`
+  }}
+>
+  <div class="wrap">
+    <a class="back lnk" href="/#packages" data-llms-ignore>All packages</a>
+    <PackageSheet entry={entry} />
+
+    <section aria-labelledby="use-h">
+      <h2 id="use-h">Usage</h2>
+      <CodeSheets sheets={examples} />
+    </section>
+
+    {
+      options && (
+        <section aria-labelledby="props-h">
+          <h2 id="props-h">{options.title}</h2>
+          <Options groups={options.groups} />
+        </section>
+      )
+    }
+
+    {
+      id === 'svg-loaders' && (
+        <section aria-labelledby="loaders-h">
+          <h2 id="loaders-h">Pick a loader</h2>
+          <Loaders />
+        </section>
+      )
+    }
+
+    <section aria-labelledby="ai-h">
+      <h2 id="ai-h">Let your AI do it</h2>
+      <CodeSheets sheets={asks} />
+    </section>
+
+    <section aria-labelledby="related-h" data-llms-ignore>
+      <h2 id="related-h">Goes well with</h2>
+      <div class="related" id="related">
+        {related.map((other) => <PackageRow entry={other} />)}
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<script>
+  import '../../scripts/package';
+</script>
+
+<style>
+  .back {
+    display: inline-block;
+    margin-block: 0.5rem 1.25rem;
+    padding-block: 0.25rem;
+    color: var(--muted);
+  }
+  .back:hover {
+    color: var(--fg);
+  }
+  section {
+    margin-top: var(--gap);
+  }
+  .related {
+    container-type: inline-size;
+  }
+</style>

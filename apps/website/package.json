@@ -1,0 +1,29 @@
+{
+  "name": "@orbit/website",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "typecheck": "astro check",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "astro": "^7.4.10",
+    "schema-dts": "^1.1.5",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@fontsource-variable/georama": "^6.0.0",
+    "@fontsource-variable/inter": "^6.0.0",
+    "@fontsource-variable/martian-mono": "^6.0.0",
+    "astro-llms-txt": "workspace:*",
+    "astro-seo-meta": "workspace:*",
+    "astro-seo-robots": "workspace:*",
+    "astro-seo-schema": "workspace:*",
+    "astro-svg-loaders": "workspace:*"
+  }
+}

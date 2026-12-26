@@ -1,0 +1,100 @@
+---
+import GoodToKnow from '../components/GoodToKnow.astro';
+import Hero from '../components/Hero.astro';
+import PackageList from '../components/PackageList.astro';
+import Receipt from '../components/Receipt.astro';
+import Sets from '../components/Sets.astro';
+import Slip from '../components/Slip.astro';
+import YourFiles from '../components/YourFiles.astro';
+import Layout from '../layouts/Layout.astro';
+import { SETS } from '../lib/packages';
+
+const description =
+  'Open source packages for Astro. Tick the ones you need and copy the finished setup.';
+// What a first visit shows. The script swaps in saved or linked picks.
+const picks = new Set(SETS.Blog);
+---
+
+<Layout
+  title="Orbit: pick what your Astro site needs"
+  description={description}
+  schema={{
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'Orbit',
+    url: new URL('/', Astro.site).href,
+    description
+  }}
+>
+  <div class="desk wrap">
+    <div class="work">
+      <Hero />
+      <Sets picks={picks} />
+      <PackageList picks={picks} />
+    </div>
+    <Receipt picks={picks} />
+  </div>
+  <YourFiles picks={picks} />
+  <GoodToKnow />
+  <Slip />
+</Layout>
+
+<script>
+  import '../scripts/landing';
+</script>
+
+<style>
+  /* ---- First screen: what you pick on the left, what it prints on the right ---- */
+  .desk {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 23.5rem;
+    gap: 0 clamp(3rem, 6vw, 5.5rem);
+    align-items: start;
+  }
+  .work {
+    container: work / inline-size;
+    min-width: 0;
+  }
+  @media (max-width: 1040px) {
+    .desk {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+
+<style is:global>
+  /* Printing the page prints the receipt, and only the receipt. */
+  @media print {
+    body {
+      background: none;
+    }
+    body > :not(main),
+    main > :not(.desk),
+    .work,
+    .side .rail,
+    .r-acts,
+    .r-foot,
+    .rm,
+    .stamp {
+      display: none !important;
+    }
+    .desk {
+      display: block;
+    }
+    .side {
+      position: static;
+      width: 80mm;
+      margin: 0;
+    }
+    .lift {
+      filter: none;
+    }
+    .r-item {
+      margin: 0;
+    }
+    .rcpt {
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+  }
+</style>
