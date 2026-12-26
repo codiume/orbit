@@ -13,19 +13,7 @@ export default defineConfig({
       title: 'Orbit',
       sections: [{ title: 'Packages', include: '/packages/**' }]
     }),
-    robots(),
-    {
-      name: 'og-image',
-      hooks: {
-        'astro:config:setup': ({ command, injectRoute }) => {
-          if (command !== 'dev') return;
-          injectRoute({
-            pattern: '/og-image',
-            entrypoint: './src/og-image.astro'
-          });
-        }
-      }
-    }
+    robots()
   ],
   // The files come from npm packages, so a build never waits on a font service.
   fonts: [

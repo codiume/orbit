@@ -30,7 +30,25 @@ Its version and AI prompts come from the package itself, so its README needs a "
 
 ## The Open Graph image
 
-`public/og-image.png` is the picture that goes with links on social media. It shows the real headline and receipt, from `src/og-image.astro`. To make it again, start the dev server, open `/og-image` and take a 1200 × 630 screenshot of the page.
+`public/og-image.png` is the picture that goes with links on social media. It shows the real headline and receipt, from `src/og-image.astro`. That file is not a page of the site, so to make the image again:
+
+1. Add its route back to `integrations` in `astro.config.ts`:
+
+   ```ts
+   {
+     name: 'og-image',
+     hooks: {
+       'astro:config:setup': ({ injectRoute }) =>
+         injectRoute({
+           pattern: '/og-image',
+           entrypoint: './src/og-image.astro'
+         })
+     }
+   }
+   ```
+
+2. Start the dev server, open `/og-image` and save a 1200 × 630 screenshot of the page as `public/og-image.png`.
+3. Remove the route again, or the page gets published with the site.
 
 ## Rules of the design
 
