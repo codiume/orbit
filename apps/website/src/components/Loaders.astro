@@ -18,14 +18,16 @@ import * as loaders from 'astro-svg-loaders';
 
 <script>
   // CSS can't pause animated SVGs, so do it here for people who want less motion.
-  import { reducedMotion } from '../scripts/dom';
-  if (reducedMotion()) {
-    for (const svg of document.querySelectorAll<SVGSVGElement>(
-      '.loaders svg'
-    )) {
-      svg.pauseAnimations();
+  import { motion } from '../scripts/dom';
+  const loaders = document.querySelectorAll<SVGSVGElement>('.loaders svg');
+  function follow() {
+    for (const svg of loaders) {
+      if (motion.matches) svg.pauseAnimations();
+      else svg.unpauseAnimations();
     }
   }
+  motion.addEventListener('change', follow);
+  follow();
 </script>
 
 <style>

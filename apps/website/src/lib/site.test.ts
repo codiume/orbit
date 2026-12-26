@@ -90,6 +90,19 @@ it('sets purgecss up for server pages only when there is one', () => {
   expect(config('purgecss', 'useragent')).toContain('cache-buster');
 });
 
+it('puts the page in the layout only when there is one', () => {
+  const page = (...ids: typeof IDS) =>
+    toText(writeFiles(new Set(ids)).get('index.astro') ?? []);
+  expect(page('ui-avatars')).not.toContain('Layout');
+  expect(page('ui-avatars', 'gtm')).toMatch(
+    /import Layout from [^]*\n<Layout>\n {2}<Avatar .*\n<\/Layout>\n$/
+  );
+  // This layout reads both of these.
+  expect(page('ui-avatars', 'seo-meta')).toMatch(
+    /<Layout title=.* description=/
+  );
+});
+
 it('knows when the picks are a set', () => {
   expect(isSet(new Set(SETS.Shop), 'Shop')).toBe(true);
   expect(isSet(new Set([...SETS.Shop, 'purgecss']), 'Shop')).toBe(false);
@@ -129,6 +142,17 @@ it('names the package beside each block it adds', () => {
     { text: 'four', by: 'gtm' }
   ]);
   expect(html.match(/<em>astro-gtm<\/em>/g)).toHaveLength(2);
+});
+
+it('marks new lines, but not the ones that only moved sideways', () => {
+  const html = codeHTML(
+    [
+      { text: '  <Avatar />', by: 'ui-avatars' },
+      { text: '  <TailSpin />', by: 'svg-loaders' }
+    ],
+    new Set(['<Avatar />'])
+  );
+  expect(html.match(/class="[^"]*\bnew\b/g)).toHaveLength(1);
 });
 
 it('keeps every line and its spaces when the code is read as plain text', () => {

@@ -59,7 +59,10 @@ export const tabsHTML = (files: Files, open?: FileName) =>
     })
     .join('');
 
-/** Numbered code, for inside a <code>. Each block a package adds is named after it. */
+/**
+ * Numbered code, for inside a <code>. Each block a package adds is named after
+ * it. `before` holds the lines that were there already, without their indent.
+ */
 export function codeHTML(lines: Line[], before?: Set<string>) {
   let last: PackageId | undefined;
   return lines
@@ -71,7 +74,7 @@ export function codeHTML(lines: Line[], before?: Set<string>) {
         'ln',
         by && 'by',
         lead && 'lead',
-        by && before && !before.has(text) && 'new'
+        by && before && !before.has(text.trim()) && 'new'
       ].filter(Boolean);
       const label = lead ? `<em>astro-${by}</em>` : '';
       return `<span class="${names.join(' ')}" data-n="${i + 1}"><span>${highlight(text)}</span>${label}</span>`;

@@ -101,9 +101,24 @@ export function writeFiles(picks: Picks): Files {
   }
 
   if (has('ui-avatars', 'svg-loaders', 'useragent')) {
+    const content = [
+      ...when('ui-avatars', '<Avatar name="Grace Hopper" rounded={true} />'),
+      ...when(
+        'svg-loaders',
+        '<!-- Loaders are white, so give them a dark background -->',
+        '<div role="status" style="background: #222"><TailSpin /></div>'
+      ),
+      ...when('useragent', '{isMobile ? <p>On mobile</p> : <p>On desktop</p>}')
+    ];
+    // With a layout above, the page goes inside it.
+    const layout = files.has('Layout.astro');
+    const props = has('seo-meta')
+      ? ' title="Home" description="What my site is about"'
+      : '';
     write(
       'index.astro',
       '---',
+      layout ? `import Layout from '../layouts/Layout.astro';` : [],
       when('ui-avatars', `import { Avatar } from 'astro-ui-avatars';`),
       when('svg-loaders', `import { TailSpin } from 'astro-svg-loaders';`),
       when(
@@ -117,13 +132,11 @@ export function writeFiles(picks: Picks): Files {
       ),
       '---',
       '',
-      when('ui-avatars', '<Avatar name="Grace Hopper" rounded={true} />'),
-      when(
-        'svg-loaders',
-        '<!-- Loaders are white, so give them a dark background -->',
-        '<div role="status" style="background: #222"><TailSpin /></div>'
-      ),
-      when('useragent', '{isMobile ? <p>On mobile</p> : <p>On desktop</p>}')
+      layout ? `<Layout${props}>` : [],
+      layout
+        ? content.map(({ text, by }) => ({ text: `  ${text}`, by }))
+        : content,
+      layout ? '</Layout>' : []
     );
   }
 

@@ -8,11 +8,13 @@ function read(key: string) {
     return null;
   }
 }
+/** Says whether it worked. */
 function write(key: string, value: string) {
   try {
     localStorage.setItem(key, value);
+    return true;
   } catch {
-    // Nothing to remember then.
+    return false;
   }
 }
 

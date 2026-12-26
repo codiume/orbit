@@ -5,7 +5,7 @@ export function byId<T extends HTMLElement = HTMLElement>(id: string): T {
   return element as T;
 }
 
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
+export const motion = matchMedia('(prefers-reduced-motion: reduce)');
 export const reducedMotion = () => motion.matches;
 
 /** Tells screen readers what just changed. */

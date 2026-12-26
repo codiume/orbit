@@ -43,7 +43,8 @@ const paper = moving(sheet);
 
 /* ---- Your picks ---- */
 // Saving your picks marks the address as yours. Packages in any other address
-// come from a shared link, and win over the saved picks.
+// come from a shared link, and win over the saved picks. So do your own when
+// they can't be saved, as the address is then the only place that has them.
 const YOURS = 'saved';
 
 function currentPicks(): Picks {
@@ -60,9 +61,9 @@ let open: FileName | undefined;
 let shown: { picks: Picks; files: Files } | undefined;
 
 function save() {
-  savePicks(picks);
+  const state = savePicks(picks) ? YOURS : null;
   const { pathname, search } = location;
-  history.replaceState(YOURS, '', pathname + search + toHash(picks));
+  history.replaceState(state, '', pathname + search + toHash(picks));
 }
 
 /* ---- Drawing the page ---- */
@@ -100,7 +101,8 @@ function render(show?: FileName) {
   byId('f-none').hidden = !none;
   tabs.innerHTML = tabsHTML(files, open);
   if (open) {
-    const old = shown && new Set(shown.files.get(open)?.map((l) => l.text));
+    const old =
+      shown && new Set(shown.files.get(open)?.map((l) => l.text.trim()));
     byId('f-path').textContent = FILES[open].path;
     byId('lines').innerHTML = codeHTML(files.get(open) ?? [], old);
     const tab = `t${[...files.keys()].indexOf(open)}`;
@@ -335,8 +337,9 @@ function follow() {
   if (history.state === YOURS) save();
 }
 onSaved(follow);
-// Someone can also paste a shared link into this tab.
+// Someone can also paste a shared link into this tab, then go back. Any other
+// ending, such as #receipt, is a place on the page.
 addEventListener('hashchange', () => {
-  if (fromHash(location.hash)) follow();
+  if (!location.hash || fromHash(location.hash)) follow();
 });
 if (history.state === YOURS) save();
