@@ -1,5 +1,11 @@
 # astro-seo-schema
 
+## 7.0.4
+
+### Patch Changes
+
+- [#1338](https://github.com/codiume/orbit/pull/1338) [`0f20d19`](https://github.com/codiume/orbit/commit/0f20d190790cd83ad322d8a387d3007e3fc08b6e) Thanks [@mhdcodes](https://github.com/mhdcodes)! - Pin `schema-dts@1` in the documented install commands to match the peer dependency
+
 ## 7.0.3
 
 ### Patch Changes
