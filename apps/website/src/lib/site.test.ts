@@ -54,6 +54,10 @@ describe('installing', () => {
       'pnpm add astro-seo-meta schema-dts@1 astro-seo-schema',
       'pnpm astro add astro-llms-txt astro-purgecss'
     ]);
+    expect(installCommands(picks, 'bun')).toEqual([
+      'bun add astro-seo-meta schema-dts@1 astro-seo-schema',
+      'bun astro add astro-llms-txt astro-purgecss'
+    ]);
   });
 
   it('asks for the version of a peer that the package accepts', () => {

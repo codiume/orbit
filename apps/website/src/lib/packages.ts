@@ -72,11 +72,11 @@ export function fromHash(hash: string): Picks | null {
   return ids.length ? new Set(ids) : null;
 }
 
-export type PackageManager = 'npm' | 'pnpm' | 'yarn';
+export type PackageManager = 'npm' | 'pnpm' | 'bun';
 const COMMANDS = {
   npm: { add: 'npm install', astro: 'npx astro add' },
   pnpm: { add: 'pnpm add', astro: 'pnpm astro add' },
-  yarn: { add: 'yarn add', astro: 'yarn astro add' }
+  bun: { add: 'bun add', astro: 'bun astro add' }
 };
 
 /** The commands that install these packages. */
