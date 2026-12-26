@@ -17,6 +17,7 @@
     "typescript": "^5.9.3"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
     "@fontsource-variable/georama": "^6.0.0",
     "@fontsource-variable/inter": "^6.0.0",
     "@fontsource-variable/martian-mono": "^6.0.0",

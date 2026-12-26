@@ -1,9 +1,10 @@
+import sitemap from '@astrojs/sitemap';
 import llmsTxt from 'astro-llms-txt';
 import robots from 'astro-seo-robots';
 import { defineConfig, fontProviders } from 'astro/config';
 
 export default defineConfig({
-  // Canonical links and llms.txt are built from this address.
+  // Canonical links, the sitemap and llms.txt are built from this address.
   site: 'https://orbit.codiume.com',
   prefetch: { prefetchAll: true },
   // Scoped styles weigh the same as the shared ones in styles/base.css.
@@ -13,6 +14,8 @@ export default defineConfig({
       title: 'Orbit',
       sections: [{ title: 'Packages', include: '/packages/**' }]
     }),
+    sitemap(),
+    // Finds the sitemap by itself and links it in robots.txt.
     robots()
   ],
   // The files come from npm packages, so a build never waits on a font service.
