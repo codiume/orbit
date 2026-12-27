@@ -8,22 +8,25 @@ import Slip from '../components/Slip.astro';
 import YourFiles from '../components/YourFiles.astro';
 import Layout from '../layouts/Layout.astro';
 import { SETS } from '../lib/packages';
+import { MAINTAINER } from '../lib/schema';
 
 const description =
-  'Open source packages for Astro. Tick the ones you need and copy the finished setup.';
+  'Open source Astro packages for meta tags, Schema.org, robots.txt, llms.txt, analytics, webhooks and more. Pick what you need and copy one setup.';
 // What a first visit shows. The script swaps in saved or linked picks.
 const picks = new Set(SETS.Blog);
 ---
 
 <Layout
-  title="Orbit: pick what your Astro site needs"
+  title="Orbit: open source packages for Astro"
   description={description}
   schema={{
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: 'Orbit',
+    alternateName: 'orbit.codiume.com',
     url: new URL('/', Astro.site).href,
-    description
+    description,
+    publisher: MAINTAINER
   }}
 >
   <div class="desk wrap">

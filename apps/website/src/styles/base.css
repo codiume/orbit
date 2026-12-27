@@ -89,6 +89,19 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+  /* Shows up on the first press of Tab. */
+  .skip {
+    position: absolute;
+    z-index: 20;
+    top: 0.75rem;
+    left: var(--gut);
+  }
+  .skip:not(:focus) {
+    clip-path: inset(50%);
+  }
+  main:focus {
+    outline: 0;
+  }
   .wrap {
     width: min(var(--wrap), 100% - 2 * var(--gut));
     margin-inline: auto;

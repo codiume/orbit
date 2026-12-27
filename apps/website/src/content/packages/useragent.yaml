@@ -1,5 +1,6 @@
 group: Server
 nickname: user agent
+title: User agent parser for Astro
 summary: Tells you which browser, device and system a visitor uses, and spots bots and AI crawlers.
 related: [webhooks, ui-avatars, svg-loaders]
 usage:

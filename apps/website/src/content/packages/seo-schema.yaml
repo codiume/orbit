@@ -1,5 +1,6 @@
 group: Search and sharing
 nickname: schema.org
+title: Schema.org JSON-LD for Astro
 summary: Describes your pages with Schema.org data so search engines understand them. Types catch mistakes as you write.
 related: [seo-meta, seo-robots, llms-txt]
 usage:

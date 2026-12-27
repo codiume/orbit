@@ -21,6 +21,8 @@ const packages = defineCollection({
     ]),
     /** Friendly name, for the sets only. */
     nickname: z.string(),
+    /** What it does in a few words, for the page title. */
+    title: z.string(),
     summary: z.string(),
     usage: z.array(z.object({ title: z.string(), code: z.string() })).min(1),
     options: z

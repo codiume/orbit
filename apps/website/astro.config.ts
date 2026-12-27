@@ -7,11 +7,15 @@ export default defineConfig({
   // Canonical links, the sitemap and llms.txt are built from this address.
   site: 'https://orbit.codiume.com',
   prefetch: { prefetchAll: true },
+  // The styles are small, so pages paint sooner without separate requests.
+  build: { inlineStylesheets: 'always' },
   // Scoped styles weigh the same as the shared ones in styles/base.css.
   scopedStyleStrategy: 'where',
   integrations: [
     llmsTxt({
       title: 'Orbit',
+      details:
+        'Every package includes an AGENTS.md. Once a package is installed, read `node_modules/<package>/AGENTS.md` before you use it.',
       sections: [{ title: 'Packages', include: '/packages/**' }]
     }),
     sitemap(),
