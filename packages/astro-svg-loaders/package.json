@@ -2,7 +2,7 @@
   "name": "astro-svg-loaders",
   "description": "Astro loading icons and small animations built with pure SVG.",
   "version": "7.0.3",
-  "homepage": "https://github.com/codiume/orbit",
+  "homepage": "https://orbit.codiume.com/packages/astro-svg-loaders/",
   "bugs": "https://github.com/codiume/orbit/issues",
   "author": "codiume",
   "license": "MIT",
