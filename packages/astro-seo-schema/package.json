@@ -1,7 +1,7 @@
 {
   "name": "astro-seo-schema",
   "description": "Easily insert valid Schema.org JSON-LD in your Astro apps.",
-  "version": "7.0.4",
+  "version": "7.0.5",
   "homepage": "https://orbit.codiume.com/packages/astro-seo-schema/",
   "bugs": "https://github.com/codiume/orbit/issues",
   "author": "codiume",

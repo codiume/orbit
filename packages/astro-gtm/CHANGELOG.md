@@ -1,5 +1,11 @@
 # astro-gtm
 
+## 7.0.4
+
+### Patch Changes
+
+- [#1343](https://github.com/codiume/orbit/pull/1343) [`fd25c57`](https://github.com/codiume/orbit/commit/fd25c57da61fe2113bb55804ae2f10c36f1267d2) Thanks [@mhdcodes](https://github.com/mhdcodes)! - Point `homepage` to the package page on the Orbit website
+
 ## 7.0.3
 
 ### Patch Changes

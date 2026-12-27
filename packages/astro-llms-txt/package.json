@@ -1,7 +1,7 @@
 {
   "name": "astro-llms-txt",
   "description": "Generate llms.txt, llms-full.txt and Markdown versions of your Astro pages",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "homepage": "https://orbit.codiume.com/packages/astro-llms-txt/",
   "bugs": "https://github.com/codiume/orbit/issues",
   "author": "codiume",

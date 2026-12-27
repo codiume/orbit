@@ -1,7 +1,7 @@
 {
   "name": "astro-useragent",
   "description": "Parses browser user-agent strings for Astro",
-  "version": "7.0.3",
+  "version": "7.0.4",
   "homepage": "https://orbit.codiume.com/packages/astro-useragent/",
   "bugs": "https://github.com/codiume/orbit/issues",
   "author": "codiume",
