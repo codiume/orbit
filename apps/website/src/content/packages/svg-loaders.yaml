@@ -1,5 +1,6 @@
 group: Interface
 nickname: svg animations
+title: SVG loading icons for Astro
 summary: Animated loading icons in pure SVG, such as spinners, bars and dots. They need no JavaScript.
 related: [ui-avatars, useragent, webhooks]
 usage:

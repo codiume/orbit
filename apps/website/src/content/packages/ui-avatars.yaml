@@ -1,5 +1,6 @@
 group: Interface
 nickname: user avatars
+title: Initials avatars for Astro
 summary: Draws an avatar from a person’s initials when they have no photo. You choose the size, colours and shape.
 related: [svg-loaders, useragent, webhooks]
 usage:

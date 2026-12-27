@@ -1,5 +1,6 @@
 group: Speed and analytics
 nickname: purgecss
+title: Remove unused CSS in Astro
 summary: Removes the CSS your site never uses from the final build, so visitors download smaller files.
 related: [gtm, seo-meta, llms-txt]
 usage:

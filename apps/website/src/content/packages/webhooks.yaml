@@ -1,5 +1,6 @@
 group: Server
 nickname: webhooks
+title: Verified webhooks for Astro
 summary: Receives webhooks from services like GitHub, Stripe, Slack and Shopify, and checks each one is genuine before your code runs.
 related: [useragent, gtm, seo-meta]
 usage:

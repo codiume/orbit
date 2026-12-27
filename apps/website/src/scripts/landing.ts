@@ -225,11 +225,14 @@ tabs.addEventListener('keydown', (event) => {
     ArrowUp: -1,
     ArrowLeft: -1
   };
-  const step = steps[event.key];
-  if (!step || !open) return;
-  event.preventDefault();
   const names = [...files.keys()];
-  const next = names.at((names.indexOf(open) + step) % names.length);
+  const at = open ? names.indexOf(open) : 0;
+  const to: Record<string, number> = { Home: 0, End: -1 };
+  const step = steps[event.key];
+  const index = step ? (at + step) % names.length : to[event.key];
+  if (index === undefined) return;
+  event.preventDefault();
+  const next = names.at(index);
   if (next) openFile(next, {});
 });
 

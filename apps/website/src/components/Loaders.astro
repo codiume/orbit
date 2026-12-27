@@ -3,6 +3,8 @@
 import * as loaders from 'astro-svg-loaders';
 ---
 
+{/* Anything that moves by itself for long needs a way to stop it. */}
+<button class="btn sm line still" id="still" hidden data-llms-ignore></button>
 <ul class="loaders">
   {
     Object.entries(loaders).map(([name, Loader]) => (
@@ -17,20 +19,34 @@ import * as loaders from 'astro-svg-loaders';
 </ul>
 
 <script>
-  // CSS can't pause animated SVGs, so do it here for people who want less motion.
-  import { motion } from '../scripts/dom';
+  // CSS can't pause animated SVGs. They start still for people who want less motion.
+  import { byId, motion } from '../scripts/dom';
   const loaders = document.querySelectorAll<SVGSVGElement>('.loaders svg');
+  const button = byId('still');
+  let still = motion.matches;
   function follow() {
     for (const svg of loaders) {
-      if (motion.matches) svg.pauseAnimations();
+      if (still) svg.pauseAnimations();
       else svg.unpauseAnimations();
     }
+    button.textContent = still ? 'Play animations' : 'Pause animations';
   }
-  motion.addEventListener('change', follow);
+  button.addEventListener('click', () => {
+    still = !still;
+    follow();
+  });
+  motion.addEventListener('change', () => {
+    still = motion.matches;
+    follow();
+  });
   follow();
+  button.hidden = false;
 </script>
 
 <style>
+  .still {
+    margin-bottom: 1.5rem;
+  }
   .loaders {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));

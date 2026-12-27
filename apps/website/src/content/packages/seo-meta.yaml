@@ -1,5 +1,6 @@
 group: Search and sharing
 nickname: meta tags
+title: SEO meta tags for Astro
 summary: Adds the title, description and share image to each page, so links look right in search results and on social media.
 related: [seo-schema, seo-robots, llms-txt]
 usage:

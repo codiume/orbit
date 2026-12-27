@@ -1,5 +1,6 @@
 group: Speed and analytics
 nickname: gtm
+title: Google Tag Manager for Astro
 summary: Adds Google Tag Manager to your layout, so you can manage analytics and marketing tags. Supports cookie consent.
 related: [purgecss, seo-meta, seo-schema]
 usage:

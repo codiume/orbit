@@ -1,5 +1,6 @@
 group: Search and sharing
 nickname: robots.txt
+title: robots.txt generator for Astro
 summary: Creates your robots.txt when you build. One option asks AI crawlers not to train on your content.
 related: [llms-txt, seo-meta, seo-schema]
 usage:

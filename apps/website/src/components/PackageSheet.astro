@@ -40,11 +40,11 @@ const lines = addedLines(writeFiles(only));
         <h1 id="name" style={`--letters:${name.length}`}>{name}</h1>
         <p class="lede">{entry.data.summary}</p>
         <div class="acts" data-llms-ignore>
-          <button class="btn" id="add" data-id={id} aria-pressed="false"
-            >Add to receipt</button
-          >
+          <button class="btn" id="add" data-id={id}>Add to receipt</button>
           <a class="view lnk" id="view" href="/#receipt" hidden
-            ><span>View receipt</span><b id="count">0</b></a
+            ><span>View receipt</span><b id="count">0</b><span
+              class="sr"
+              id="unit"></span></a
           >
         </div>
         <div class="gives">
@@ -64,7 +64,15 @@ const lines = addedLines(writeFiles(only));
               <a
                 class="lnk"
                 href={`https://github.com/codiume/orbit/tree/main/packages/${name}`}
-                >GitHub</a
+                >GitHub<span class="sr">{` repository of ${name}`}</span></a
+              >
+            </dd>
+          </div>
+          <div>
+            <dt>Package</dt>
+            <dd>
+              <a class="lnk" href={`https://www.npmjs.com/package/${name}`}
+                >npm<span class="sr">{` page of ${name}`}</span></a
               >
             </dd>
           </div>
@@ -147,11 +155,11 @@ const lines = addedLines(writeFiles(only));
   .acts .btn {
     min-width: 10.5rem;
   }
-  .acts .btn[aria-pressed='true'] {
+  .acts .btn[data-on] {
     background: var(--ink);
     color: var(--paper);
   }
-  .paper .acts .btn[aria-pressed='true']:hover {
+  .paper .acts .btn[data-on]:hover {
     background: color-mix(in srgb, var(--ink) 85%, var(--paper));
   }
   .gives {

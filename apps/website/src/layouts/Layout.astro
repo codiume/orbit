@@ -2,7 +2,7 @@
 import { Font } from 'astro:assets';
 import { Seo } from 'astro-seo-meta';
 import { Schema } from 'astro-seo-schema';
-import type { Thing, WithContext } from 'schema-dts';
+import type { Graph, Thing, WithContext } from 'schema-dts';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import '../styles/base.css';
@@ -10,7 +10,7 @@ import '../styles/base.css';
 interface Props {
   title: string;
   description: string;
-  schema?: WithContext<Thing>;
+  schema?: Graph | WithContext<Thing>;
   /** Keeps the page out of search results. */
   hidden?: boolean;
 }
@@ -39,6 +39,7 @@ const share = {
       facebook={{ ...share, type: 'website' }}
       twitter={{ ...share, card: 'summary_large_image' }}
     />
+    <meta property="og:site_name" content="Orbit" />
     {schema && <Schema item={schema} />}
     <script is:inline>
       // Set the saved colour before the page paints.
@@ -58,8 +59,9 @@ const share = {
     <Font cssVariable="--font-martian-mono" />
   </head>
   <body>
+    <a class="btn skip" href="#main">Skip to content</a>
     <Header />
-    <main><slot /></main>
+    <main id="main" tabindex="-1"><slot /></main>
     <Footer />
     <p class="sr" aria-live="polite" id="live"></p>
   </body>

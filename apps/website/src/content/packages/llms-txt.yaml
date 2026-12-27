@@ -1,5 +1,6 @@
 group: Search and sharing
 nickname: llms.txt
+title: llms.txt generator for Astro
 summary: Creates an llms.txt file and a Markdown copy of your pages when you build, so AI assistants can read your site.
 related: [seo-robots, seo-meta, seo-schema]
 usage:

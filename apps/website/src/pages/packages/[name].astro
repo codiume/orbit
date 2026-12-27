@@ -9,6 +9,7 @@ import Layout from '../../layouts/Layout.astro';
 import { escape } from '../../lib/html';
 import type { PackageId } from '../../lib/packages';
 import { codeHTML } from '../../lib/receipt';
+import { MAINTAINER } from '../../lib/schema';
 import { manifest, prompts } from '../../lib/source';
 
 export async function getStaticPaths() {
@@ -23,7 +24,7 @@ interface Props {
 }
 
 const { entry } = Astro.props;
-const { summary, usage, options } = entry.data;
+const { title, summary, usage, options } = entry.data;
 const id = entry.id as PackageId;
 const name = `astro-${id}`;
 const { version, license } = manifest(id);
@@ -48,17 +49,36 @@ const asks = prompts(id).map(({ title, text }) => ({
 ---
 
 <Layout
-  title={`${name}: Orbit`}
+  title={`${name}: ${title} | Orbit`}
   description={summary}
   schema={{
     '@context': 'https://schema.org',
-    '@type': 'SoftwareSourceCode',
-    name,
-    description: summary,
-    version,
-    license: `https://spdx.org/licenses/${license}`,
-    programmingLanguage: 'TypeScript',
-    codeRepository: `https://github.com/codiume/orbit/tree/main/packages/${name}`
+    '@graph': [
+      {
+        '@type': 'SoftwareSourceCode',
+        name,
+        description: summary,
+        url: new URL(Astro.url.pathname, Astro.site).href,
+        sameAs: `https://www.npmjs.com/package/${name}`,
+        version,
+        license: `https://spdx.org/licenses/${license}`,
+        programmingLanguage: 'TypeScript',
+        codeRepository: `https://github.com/codiume/orbit/tree/main/packages/${name}`,
+        author: MAINTAINER
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Orbit',
+            item: new URL('/', Astro.site).href
+          },
+          { '@type': 'ListItem', position: 2, name }
+        ]
+      }
+    ]
   }}
 >
   <div class="wrap">
